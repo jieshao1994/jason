@@ -35,6 +35,47 @@ struct WebView: UIViewRepresentable {
         configuration.allowsInlineMediaPlayback = true
         configuration.mediaTypesRequiringUserActionForPlayback = []
 
+        // Conservative third-party ad blocking. Keep video/player requests untouched.
+        let adHosts = [
+            "doubleclick.net",
+            "googlesyndication.com",
+            "googleadservices.com",
+            "adnxs.com",
+            "adsrvr.org",
+            "taboola.com",
+            "outbrain.com",
+            "popads.net",
+            "popcash.net",
+            "propellerads.com",
+            "adsterra.com",
+            "exoclick.com",
+            "trafficjunky.net",
+            "juicyads.com",
+            "revcontent.com",
+            "mgid.com",
+            "criteo.com",
+            "openx.net",
+            "rubiconproject.com",
+            "pubmatic.com",
+            "smartadserver.com",
+            "adform.net"
+        ]
+
+        let rules: [[String: Any]] = adHosts.map { host in
+            let escapedHost = NSRegularExpression.escapedPattern(for: host)
+            return [
+                "trigger": [
+                    "url-filter": ".*://([^/]+\\.)?\\(escapedHost)/.*"
+                ],
+                "action": [
+                    "type": "block"
+                ]
+            ]
+        }
+
+        let userContentController = WKUserContentController()
+        configuration.userContentController = userContentController
+
         let webView = WKWebView(
             frame: .zero,
             configuration: configuration
@@ -76,7 +117,23 @@ struct WebView: UIViewRepresentable {
             context: nil
         )
 
-        webView.load(URLRequest(url: url))
+        // Compile and attach the blocker before the first page request.
+        if let data = try? JSONSerialization.data(withJSONObject: rules),
+           let encodedRules = String(data: data, encoding: .utf8) {
+            WKContentRuleListStore.default().compileContentRuleList(
+                forIdentifier: "KanjuWebViewAdBlockRules",
+                encodedContentRuleList: encodedRules
+            ) { ruleList, _ in
+                DispatchQueue.main.async {
+                    if let ruleList {
+                        userContentController.add(ruleList)
+                    }
+                    webView.load(URLRequest(url: url))
+                }
+            }
+        } else {
+            webView.load(URLRequest(url: url))
+        }
         return webView
     }
 
