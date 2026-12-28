@@ -76,18 +76,35 @@ struct WebView: UIViewRepresentable {
         let userContentController = WKUserContentController()
         let orientationScript = """
         (function() {
+          function notifyOrientation(mode) {
+            try {
+              window.webkit.messageHandlers.videoOrientation.postMessage(mode);
+            } catch (_) {}
+          }
+
           function attachVideoListeners() {
             document.querySelectorAll('video').forEach(function(video) {
               if (video.__kanjuOrientationListener) return;
               video.__kanjuOrientationListener = true;
+
               video.addEventListener('webkitbeginfullscreen', function() {
-                window.webkit.messageHandlers.videoOrientation.postMessage('landscape');
+                notifyOrientation('landscape');
               });
               video.addEventListener('webkitendfullscreen', function() {
-                window.webkit.messageHandlers.videoOrientation.postMessage('portrait');
+                notifyOrientation('portrait');
+              });
+              video.addEventListener('webkitpresentationmodechanged', function() {
+                notifyOrientation(
+                  video.webkitPresentationMode === 'fullscreen' ? 'landscape' : 'portrait'
+                );
               });
             });
           }
+
+          document.addEventListener('fullscreenchange', function() {
+            notifyOrientation(document.fullscreenElement ? 'landscape' : 'portrait');
+          });
+
           attachVideoListeners();
           document.addEventListener('DOMContentLoaded', attachVideoListeners);
           new MutationObserver(attachVideoListeners).observe(document.documentElement, {
