@@ -5,18 +5,29 @@ final class VideoOrientationManager {
     static var supportedOrientations: UIInterfaceOrientationMask = .allButUpsideDown
 
     static func setVideoFullscreen(_ fullscreen: Bool) {
-        supportedOrientations = fullscreen ? .landscape : .portrait
+        let orientations: UIInterfaceOrientationMask = fullscreen
+            ? .landscape
+            : .portrait
+        supportedOrientations = orientations
 
         guard let scene = UIApplication.shared.connectedScenes
             .compactMap({ $0 as? UIWindowScene })
-            .first else {
+            .first(where: { $0.activationState == .foregroundActive }) else {
             return
         }
 
         if #available(iOS 16.0, *) {
+            // Ask the app's view-controller hierarchy to re-read the supported mask.
+            scene.windows
+                .first(where: { $0.isKeyWindow })?
+                .rootViewController?
+                .setNeedsUpdateOfSupportedInterfaceOrientations()
+
             scene.requestGeometryUpdate(
-                .iOS(interfaceOrientations: supportedOrientations)
-            ) { _ in }
+                .iOS(interfaceOrientations: orientations)
+            ) { error in
+                NSLog("Kanju orientation request failed: %@", error.localizedDescription)
+            }
         }
     }
 }
