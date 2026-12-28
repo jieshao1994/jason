@@ -4,29 +4,31 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "KanjuWebView.zip.part*"
+      - "KanjuWebView/**"
+      - "KanjuWebView.xcodeproj/**"
+      - ".gitignore"
+      - "README.md"
       - ".github/workflows/build-ipa.yml"
 
 jobs:
   build:
     runs-on: macos-15
     steps:
-      - name: Checkout
+      - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Reassemble and verify source archive
+      - name: Verify project files
         run: |
-          cat KanjuWebView.zip.part1 KanjuWebView.zip.part2 KanjuWebView.zip.part3 KanjuWebView.zip.part4 | base64 --decode > KanjuWebView.zip
-          test "$(wc -c < KanjuWebView.zip | tr -d ' ')" = "7544"
-          unzip -tq KanjuWebView.zip
-          unzip -q KanjuWebView.zip
-          test -f KanjuWebView/KanjuWebView.xcodeproj/project.pbxproj
-          test -f KanjuWebView/KanjuWebView/ContentView.swift
+          test -f KanjuWebView.xcodeproj/project.pbxproj
+          test -f KanjuWebView/ContentView.swift
+          test -f KanjuWebView/KanjuWebViewApp.swift
+          test -f KanjuWebView/Info.plist
+          plutil -lint KanjuWebView/Info.plist
 
       - name: Build unsigned app
         run: |
           xcodebuild \
-            -project KanjuWebView/KanjuWebView.xcodeproj \
+            -project KanjuWebView.xcodeproj \
             -target KanjuWebView \
             -configuration Release \
             -sdk iphoneos \
