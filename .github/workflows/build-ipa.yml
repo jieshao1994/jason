@@ -1,0 +1,45 @@
+name: Build KanjuWebView IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "KanjuWebView.zip"
+      - ".github/workflows/build-ipa.yml"
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Unpack project
+        run: |
+          unzip -q KanjuWebView.zip
+          test -f KanjuWebView/KanjuWebView.xcodeproj/project.pbxproj
+
+      - name: Build unsigned app
+        run: |
+          xcodebuild \
+            -project KanjuWebView/KanjuWebView.xcodeproj \
+            -scheme KanjuWebView \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p build/Payload
+          cp -R build/DerivedData/Build/Products/Release-iphoneos/KanjuWebView.app build/Payload/
+          cd build
+          /usr/bin/zip -qry KanjuWebView-unsigned.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KanjuWebView-unsigned-IPA
+          path: build/KanjuWebView-unsigned.ipa
+          if-no-files-found: error
