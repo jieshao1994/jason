@@ -74,6 +74,36 @@ struct WebView: UIViewRepresentable {
         }
 
         let userContentController = WKUserContentController()
+        let orientationScript = """
+        (function() {
+          function attachVideoListeners() {
+            document.querySelectorAll('video').forEach(function(video) {
+              if (video.__kanjuOrientationListener) return;
+              video.__kanjuOrientationListener = true;
+              video.addEventListener('webkitbeginfullscreen', function() {
+                window.webkit.messageHandlers.videoOrientation.postMessage('landscape');
+              });
+              video.addEventListener('webkitendfullscreen', function() {
+                window.webkit.messageHandlers.videoOrientation.postMessage('portrait');
+              });
+            });
+          }
+          attachVideoListeners();
+          document.addEventListener('DOMContentLoaded', attachVideoListeners);
+          new MutationObserver(attachVideoListeners).observe(document.documentElement, {
+            childList: true,
+            subtree: true
+          });
+        })();
+        """
+        userContentController.add(context.coordinator, name: "videoOrientation")
+        userContentController.addUserScript(
+            WKUserScript(
+                source: orientationScript,
+                injectionTime: .atDocumentEnd,
+                forMainFrameOnly: false
+            )
+        )
         configuration.userContentController = userContentController
 
         let webView = WKWebView(
@@ -148,11 +178,24 @@ struct WebView: UIViewRepresentable {
         uiView.removeObserver(coordinator, forKeyPath: "isLoading")
     }
 
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
         var parent: WebView
 
         init(_ parent: WebView) {
             self.parent = parent
+        }
+
+        func userContentController(
+            _ userContentController: WKUserContentController,
+            didReceive message: WKScriptMessage
+        ) {
+            guard message.name == "videoOrientation",
+                  let orientation = message.body as? String else {
+                return
+            }
+            DispatchQueue.main.async {
+                VideoOrientationManager.setVideoFullscreen(orientation == "landscape")
+            }
         }
 
         override func observeValue(
