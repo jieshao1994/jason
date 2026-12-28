@@ -40,3 +40,7 @@ host.hasSuffix("kanju90.com")
 - 免费 Apple ID 可以进行真机调试，但签名通常会在 7 天后过期。
 - 若网站通过 CloudFront 限制地区访问，WebView 同样会收到 403。
 - 本项目仅作为网页容器示例，不包含任何网站内容、视频资源或绕过访问限制的功能。
+
+## 云端编译
+
+仓库已配置 GitHub Actions：提交源码变更后会自动尝试构建未签名 IPA，也可在仓库的 Actions 页面手动运行 “Build KanjuWebView IPA”。
