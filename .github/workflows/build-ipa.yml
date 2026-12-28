@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "KanjuWebView.zip"
+      - "KanjuWebView.zip.part*"
       - ".github/workflows/build-ipa.yml"
 
 jobs:
@@ -14,16 +14,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Unpack project
+      - name: Reassemble and verify source archive
         run: |
+          cat KanjuWebView.zip.part1 KanjuWebView.zip.part2 KanjuWebView.zip.part3 KanjuWebView.zip.part4 | base64 --decode > KanjuWebView.zip
+          test "$(wc -c < KanjuWebView.zip | tr -d ' ')" = "7544"
+          unzip -tq KanjuWebView.zip
           unzip -q KanjuWebView.zip
           test -f KanjuWebView/KanjuWebView.xcodeproj/project.pbxproj
+          test -f KanjuWebView/KanjuWebView/ContentView.swift
 
       - name: Build unsigned app
         run: |
           xcodebuild \
             -project KanjuWebView/KanjuWebView.xcodeproj \
-            -scheme KanjuWebView \
+            -target KanjuWebView \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build/DerivedData \
@@ -36,6 +40,7 @@ jobs:
           cp -R build/DerivedData/Build/Products/Release-iphoneos/KanjuWebView.app build/Payload/
           cd build
           /usr/bin/zip -qry KanjuWebView-unsigned.ipa Payload
+          unzip -tq KanjuWebView-unsigned.ipa
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
