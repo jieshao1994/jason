@@ -46,3 +46,6 @@ host.hasSuffix("kanju90.com")
 仓库已配置 GitHub Actions：提交源码变更后会自动尝试构建未签名 IPA，也可在仓库的 Actions 页面手动运行 “Build KanjuWebView IPA”。
 
 CI build command now explicitly selects the KanjuWebView scheme.
+
+
+Ad filtering: the iOS WKWebView build includes conservative third-party ad-domain blocking while preserving the site's main video and playback requests.
