@@ -383,7 +383,12 @@ struct WebView: UIViewRepresentable {
                 return
             }
             DispatchQueue.main.async {
-                VideoOrientationManager.setVideoFullscreen(orientation == "landscape")
+                let fullscreen = orientation == "landscape"
+                VideoOrientationManager.setVideoFullscreen(fullscreen)
+                NotificationCenter.default.post(
+                    name: Notification.Name("KanjuVideoFullscreenChanged"),
+                    object: fullscreen
+                )
             }
         }
 
@@ -486,35 +491,34 @@ struct ContentView: View {
     @State private var isLoading = false
     @State private var title = ""
     @State private var progress = 0.0
+    @State private var isVideoFullscreen = false
 
     let url = URL(string: "https://kanju90.com")!
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Text(title.isEmpty ? "Kanju" : title)
-                    .font(.headline)
-                    .lineLimit(1)
-
-                Spacer()
-
-                if isLoading {
-                    ProgressView()
-                        .scaleEffect(0.8)
+            if !isVideoFullscreen {
+                HStack {
+                    Text(title.isEmpty ? "Kanju" : title)
+                        .font(.headline)
+                        .lineLimit(1)
+                    Spacer()
+                    if isLoading {
+                        ProgressView().scaleEffect(0.8)
+                    }
                 }
+                .padding(.horizontal)
+                .padding(.vertical, 10)
+                .background(.ultraThinMaterial)
             }
-            .padding(.horizontal)
-            .padding(.vertical, 10)
-            .background(.ultraThinMaterial)
 
             GeometryReader { _ in
                 VStack(spacing: 0) {
-                    if progress < 1.0 {
+                    if !isVideoFullscreen && progress < 1.0 {
                         ProgressView(value: progress)
                             .progressViewStyle(.linear)
                             .frame(height: 3)
                     }
-
                     WebView(
                         url: url,
                         canGoBack: $canGoBack,
@@ -526,44 +530,39 @@ struct ContentView: View {
                 }
             }
 
-            HStack(spacing: 34) {
-                Button {
-                    WebViewBridge.shared.goBack()
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.title2)
-                }
-                .disabled(!canGoBack)
-
-                Button {
-                    WebViewBridge.shared.reload()
-                } label: {
-                    Image(systemName: "arrow.clockwise")
-                        .font(.title2)
-                }
-
-                Button {
-                    WebViewBridge.shared.goForward()
-                } label: {
-                    Image(systemName: "chevron.right")
-                        .font(.title2)
-                }
-                .disabled(!canGoForward)
-
-                Button {
-                    if let url = URL(string: "https://kanju90.com") {
-                        UIApplication.shared.open(url)
+            if !isVideoFullscreen {
+                HStack(spacing: 34) {
+                    Button { WebViewBridge.shared.goBack() } label: {
+                        Image(systemName: "chevron.left").font(.title2)
                     }
-                } label: {
-                    Image(systemName: "safari")
-                        .font(.title2)
+                    .disabled(!canGoBack)
+                    Button { WebViewBridge.shared.reload() } label: {
+                        Image(systemName: "arrow.clockwise").font(.title2)
+                    }
+                    Button { WebViewBridge.shared.goForward() } label: {
+                        Image(systemName: "chevron.right").font(.title2)
+                    }
+                    .disabled(!canGoForward)
+                    Button {
+                        if let url = URL(string: "https://kanju90.com") {
+                            UIApplication.shared.open(url)
+                        }
+                    } label: {
+                        Image(systemName: "safari").font(.title2)
+                    }
                 }
+                .padding(.vertical, 14)
+                .frame(maxWidth: .infinity)
+                .background(.ultraThinMaterial)
             }
-            .padding(.vertical, 14)
-            .frame(maxWidth: .infinity)
-            .background(.ultraThinMaterial)
         }
-        .ignoresSafeArea(edges: .bottom)
+        .ignoresSafeArea(edges: isVideoFullscreen ? .all : .bottom)
+        .animation(.easeInOut(duration: 0.2), value: isVideoFullscreen)
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("KanjuVideoFullscreenChanged"))) { notification in
+            if let fullscreen = notification.object as? Bool {
+                isVideoFullscreen = fullscreen
+            }
+        }
     }
 }
 
