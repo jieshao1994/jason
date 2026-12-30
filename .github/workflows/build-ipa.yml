@@ -1,3 +1,4 @@
+# Retry build after the previous run remained queued.
 name: Build KanjuWebView IPA
 
 on:
