@@ -76,17 +76,144 @@ struct WebView: UIViewRepresentable {
         let userContentController = WKUserContentController()
         let orientationScript = """
         (function() {
+          if (window.__kanjuFullscreenPatchInstalled) return;
+          window.__kanjuFullscreenPatchInstalled = true;
+
           function notifyOrientation(mode) {
             try {
               window.webkit.messageHandlers.videoOrientation.postMessage(mode);
             } catch (_) {}
           }
 
+          var style = document.createElement('style');
+          style.textContent = `
+            .kanju-web-fullscreen {
+              position: fixed !important;
+              inset: 0 !important;
+              width: 100vw !important;
+              height: 100vh !important;
+              height: 100dvh !important;
+              max-width: none !important;
+              max-height: none !important;
+              margin: 0 !important;
+              z-index: 2147483000 !important;
+              background: #000 !important;
+              overflow: hidden !important;
+              transform: none !important;
+            }
+            .kanju-web-fullscreen video {
+              width: 100% !important;
+              height: 100% !important;
+              max-width: 100% !important;
+              max-height: 100% !important;
+              object-fit: contain !important;
+            }
+            .kanju-web-fullscreen [class*="danmaku"],
+            .kanju-web-fullscreen [id*="danmaku"],
+            .kanju-web-fullscreen [class*="barrage"],
+            .kanju-web-fullscreen [id*="barrage"],
+            .kanju-web-fullscreen [class*="bullet"],
+            .kanju-web-fullscreen canvas {
+              z-index: 2147483001 !important;
+              pointer-events: none;
+            }
+            .kanju-web-fullscreen .kanju-fullscreen-exit {
+              position: absolute !important;
+              top: max(12px, env(safe-area-inset-top)) !important;
+              right: max(12px, env(safe-area-inset-right)) !important;
+              z-index: 2147483002 !important;
+              width: 42px !important;
+              height: 42px !important;
+              border: 0 !important;
+              border-radius: 22px !important;
+              color: white !important;
+              background: rgba(0,0,0,.55) !important;
+              font: 28px/42px sans-serif !important;
+              text-align: center !important;
+              pointer-events: auto !important;
+            }`;
+          (document.head || document.documentElement).appendChild(style);
+
+          var activeRoot = null;
+          var previousScroll = 0;
+
+          function isDanmaku(node) {
+            if (!node || !node.matches) return false;
+            return node.matches(
+              '[class*="danmaku"],[id*="danmaku"],[class*="barrage"],[id*="barrage"],[class*="bullet"]'
+            );
+          }
+
+          function findPlayerRoot(video) {
+            var node = video;
+            var fallback = video.parentElement || video;
+            for (var i = 0; node && i < 8; i++, node = node.parentElement) {
+              if (!node || node === document.body || node === document.documentElement) break;
+              var rect = node.getBoundingClientRect();
+              if (rect.width >= video.clientWidth * 0.85 &&
+                  rect.height >= video.clientHeight * 0.75) {
+                fallback = node;
+              }
+              var cls = (node.className && String(node.className)) || '';
+              if (/player|video|dplayer|artplayer|播放器/i.test(cls)) return node;
+            }
+            return fallback;
+          }
+
+          function enterWebFullscreen(video) {
+            if (activeRoot) return;
+            var root = findPlayerRoot(video);
+            if (!root) return;
+            activeRoot = root;
+            previousScroll = window.scrollY || 0;
+            root.classList.add('kanju-web-fullscreen');
+
+            var exit = document.createElement('button');
+            exit.className = 'kanju-fullscreen-exit';
+            exit.type = 'button';
+            exit.setAttribute('aria-label', '退出全屏');
+            exit.textContent = '×';
+            exit.addEventListener('click', exitWebFullscreen);
+            root.appendChild(exit);
+
+            notifyOrientation('landscape');
+            try { window.dispatchEvent(new Event('resize')); } catch (_) {}
+          }
+
+          function exitWebFullscreen() {
+            if (!activeRoot) return;
+            var root = activeRoot;
+            activeRoot = null;
+            root.classList.remove('kanju-web-fullscreen');
+            var exit = root.querySelector('.kanju-fullscreen-exit');
+            if (exit) exit.remove();
+            notifyOrientation('portrait');
+            try { window.dispatchEvent(new Event('resize')); } catch (_) {}
+            window.scrollTo(0, previousScroll);
+          }
+
+          document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && activeRoot) {
+              event.preventDefault();
+              exitWebFullscreen();
+            }
+          }, true);
+
+          // iOS native video fullscreen isolates the video layer and hides page overlays.
+          // Replace that entry point with a fullscreen player container so danmaku remains visible.
+          try {
+            var originalEnter = HTMLVideoElement.prototype.webkitEnterFullscreen;
+            if (typeof originalEnter === 'function') {
+              HTMLVideoElement.prototype.webkitEnterFullscreen = function() {
+                enterWebFullscreen(this);
+              };
+            }
+          } catch (_) {}
+
           function attachVideoListeners() {
             document.querySelectorAll('video').forEach(function(video) {
               if (video.__kanjuOrientationListener) return;
               video.__kanjuOrientationListener = true;
-
               video.addEventListener('webkitbeginfullscreen', function() {
                 notifyOrientation('landscape');
               });
@@ -94,15 +221,19 @@ struct WebView: UIViewRepresentable {
                 notifyOrientation('portrait');
               });
               video.addEventListener('webkitpresentationmodechanged', function() {
-                notifyOrientation(
-                  video.webkitPresentationMode === 'fullscreen' ? 'landscape' : 'portrait'
-                );
+                if (!activeRoot) {
+                  notifyOrientation(
+                    video.webkitPresentationMode === 'fullscreen' ? 'landscape' : 'portrait'
+                  );
+                }
               });
             });
           }
 
           document.addEventListener('fullscreenchange', function() {
-            notifyOrientation(document.fullscreenElement ? 'landscape' : 'portrait');
+            if (!activeRoot) {
+              notifyOrientation(document.fullscreenElement ? 'landscape' : 'portrait');
+            }
           });
 
           attachVideoListeners();
