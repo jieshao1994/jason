@@ -210,6 +210,40 @@ struct WebView: UIViewRepresentable {
             }
           } catch (_) {}
 
+          // Hide the site's own promotional recommendation panel (not just third-party ad hosts).
+          function hideSitePromotions() {
+            var markers = ['官方靠谱推荐', '广告推荐', '推广广告', '赞助推荐'];
+            document.querySelectorAll('body *').forEach(function(node) {
+              if (!node || node.children.length > 8) return;
+              var ownText = (node.children.length === 0 ? node.textContent : '');
+              if (!ownText) return;
+              ownText = ownText.trim();
+              if (!markers.some(function(marker) { return ownText.indexOf(marker) !== -1; })) return;
+
+              var container = node;
+              for (var i = 0; i < 7 && container.parentElement; i++) {
+                var candidate = container.parentElement;
+                var imageCount = candidate.querySelectorAll('img').length;
+                var text = (candidate.innerText || '').trim();
+                if (imageCount >= 4 && text.length < 1200) {
+                  container = candidate;
+                  break;
+                }
+                container = candidate;
+              }
+              container.style.setProperty('display', 'none', 'important');
+              container.setAttribute('data-kanju-ad-hidden', '1');
+            });
+
+            // Hide common explicitly-labelled ad containers while leaving the video/player intact.
+            document.querySelectorAll(
+              'iframe[src*="doubleclick"],iframe[src*="ads"],[class*="advertisement"],[id*="advertisement"],[class*="ad-banner"],[id*="ad-banner"]'
+            ).forEach(function(node) {
+              if (node.closest('video') || node.querySelector('video')) return;
+              node.style.setProperty('display', 'none', 'important');
+            });
+          }
+
           function attachVideoListeners() {
             document.querySelectorAll('video').forEach(function(video) {
               if (video.__kanjuOrientationListener) return;
@@ -237,8 +271,15 @@ struct WebView: UIViewRepresentable {
           });
 
           attachVideoListeners();
-          document.addEventListener('DOMContentLoaded', attachVideoListeners);
-          new MutationObserver(attachVideoListeners).observe(document.documentElement, {
+          hideSitePromotions();
+          document.addEventListener('DOMContentLoaded', function() {
+            attachVideoListeners();
+            hideSitePromotions();
+          });
+          new MutationObserver(function() {
+            attachVideoListeners();
+            hideSitePromotions();
+          }).observe(document.documentElement, {
             childList: true,
             subtree: true
           });
