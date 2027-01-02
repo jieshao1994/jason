@@ -38,34 +38,54 @@ canvas{display:block;margin:0 auto;max-width:100%;border-radius:10px;touch-actio
 #g2048{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#bbada0;padding:8px;border-radius:12px;max-width:400px;margin:0 auto;touch-action:none}
 #g2048 div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;border-radius:8px;background:#cdc1b4;color:#776e65}
 /* 种田 */
-.farmStage{background:linear-gradient(180deg,#bfe8a8,#eaf7d8 55%,#f7ecd2);text-align:left}
-.farmTop{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.farmTop span{background:rgba(255,255,255,.85);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;color:#4a5d23}
-.farmMsg{min-height:22px;text-align:center;color:#5b7a2a;font-weight:600;font-size:14px;margin:4px 0 8px}
+.farmStage{background:linear-gradient(180deg,#8fd0f2,#cdeeb0 45%,#f3e2b8);text-align:left;position:relative;overflow:hidden;border:4px solid #8a5a2e}
+#farmScene{width:100%;height:auto;border-radius:14px;border:3px solid #7c4f26;box-shadow:0 6px 14px rgba(90,60,20,.35)}
+#farmFx{position:absolute;left:0;top:0;pointer-events:none;z-index:5}
+.farmTop{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.farmTop span{background:linear-gradient(180deg,#fff8e6,#ffe9b8);border:2px solid #c98f3d;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;color:#6b4a12;box-shadow:0 3px 0 #c98f3d}
+.farmTop .xpWrap{flex:1 1 150px;display:flex;align-items:center;gap:6px}
+.farmTop .xpBar{flex:1;height:12px;background:#e8dcc0;border:2px solid #c98f3d;border-radius:99px;overflow:hidden}
+.farmTop .xpBar i{display:block;height:100%;background:linear-gradient(90deg,#7ed321,#3fae2a);border-radius:99px;transition:width .4s}
+.farmMsg{min-height:24px;text-align:center;color:#fff;font-weight:700;font-size:14px;margin:4px 0 10px;background:rgba(90,60,20,.55);border-radius:999px;padding:5px 10px;text-shadow:0 1px 2px rgba(0,0,0,.4)}
 .farmGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.plot{aspect-ratio:1;border-radius:14px;background:linear-gradient(180deg,#a9743f,#8a5a2e);border:3px solid #7c4f26;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:#fff;position:relative;overflow:hidden;padding:4px}
-.plot:active{transform:scale(.97)}
-.plot.locked{background:repeating-linear-gradient(45deg,#9db38a,#9db38a 10px,#8aa578 10px,#8aa578 20px);border-color:#718c5f}
-.plot .pe{font-size:38px;line-height:1.15;text-shadow:0 2px 4px rgba(0,0,0,.3)}
-.plot .pl{font-size:12px;font-weight:600}
-.plot .bar2{width:86%;height:7px;background:rgba(0,0,0,.35);border-radius:99px;margin-top:5px;overflow:hidden}
-.plot .bar2 i{display:block;height:100%;background:#8ee63f;border-radius:99px;transition:width .4s}
-.plot.mature{border-color:#ffd93b;box-shadow:0 0 0 3px rgba(255,217,59,.55),0 6px 14px rgba(0,0,0,.2);animation:farmPulse 1s infinite alternate}
-@keyframes farmPulse{from{transform:scale(1)}to{transform:scale(1.03)}}
-.farmH{margin:16px 0 8px;font-size:16px;color:#4a5d23}
+.plot{border-radius:16px;background:linear-gradient(180deg,#b57f45,#8a5a2e);border:3px solid #6e451f;display:flex;flex-direction:column;align-items:center;cursor:pointer;color:#fff;position:relative;overflow:hidden;padding:3px 3px 6px;box-shadow:0 5px 0 #6e451f,0 8px 14px rgba(90,60,20,.3)}
+.plot:active{transform:translateY(3px);box-shadow:0 2px 0 #6e451f}
+.plot canvas{width:100%;height:auto;border-radius:12px;pointer-events:none}
+.plot .pl{font-size:12px;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.5);margin-top:2px}
+.plot .bar2{width:90%;height:8px;background:rgba(0,0,0,.4);border-radius:99px;margin-top:4px;overflow:hidden}
+.plot .bar2 i{display:block;height:100%;background:linear-gradient(90deg,#a8e63f,#57b52a);border-radius:99px;transition:width .4s}
+.plot.mature{border-color:#ffd93b;box-shadow:0 0 0 3px rgba(255,217,59,.7),0 5px 0 #b8860b,0 10px 18px rgba(255,190,0,.45);animation:farmPulse .7s infinite alternate}
+@keyframes farmPulse{from{transform:scale(1)}to{transform:scale(1.035)}}
+.farmPanel{background:linear-gradient(180deg,#fff6df,#f7e3b5);border:3px solid #c98f3d;border-radius:16px;padding:10px 12px;margin-top:12px;box-shadow:0 4px 0 #c98f3d}
+.farmH{margin:2px 0 8px;font-size:16px;color:#6b4a12}
 .seedRow{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
-.seedBtn{flex:0 0 auto;background:#fff;border:2px solid #cfe3b0;border-radius:14px;padding:8px 10px;cursor:pointer;text-align:center;font-size:12px;color:#444;min-width:76px}
-.seedBtn .se{font-size:28px;display:block}
-.seedBtn.sel{border-color:#5b9e2e;background:#eef9dc;box-shadow:0 3px 8px rgba(91,158,46,.35)}
+.seedBtn{flex:0 0 auto;background:linear-gradient(180deg,#fff,#fff3d6);border:2px solid #d9b96a;border-radius:14px;padding:8px 10px;cursor:pointer;text-align:center;font-size:12px;color:#5a4310;min-width:80px;box-shadow:0 3px 0 #d9b96a;font-weight:600}
+.seedBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #d9b96a}
+.seedBtn .se{font-size:30px;display:block}
+.seedBtn.sel{border-color:#5b9e2e;background:linear-gradient(180deg,#eef9dc,#d8f2b0);box-shadow:0 3px 0 #5b9e2e}
 .seedBtn.lock{opacity:.45}
 .farmBtns{display:flex;flex-wrap:wrap;gap:8px}
-.farmBtn{background:#5b9e2e;color:#fff;border:0;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer}
-.farmBtn.alt{background:#e08a1e}
+.farmBtn{background:linear-gradient(180deg,#7ed321,#4d9e1e);color:#fff;border:2px solid #3c7d14;border-radius:999px;padding:11px 18px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 0 #3c7d14;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.farmBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #3c7d14}
+.farmBtn.alt{background:linear-gradient(180deg,#ffb340,#e08a1e);border-color:#b56a0d;box-shadow:0 4px 0 #b56a0d}
 .farmBtn:disabled{opacity:.45}
+.questBox{background:linear-gradient(180deg,#e8f4ff,#cfe8ff);border:3px solid #4a90d9;border-radius:16px;padding:10px 12px;margin-top:12px;box-shadow:0 4px 0 #4a90d9}
+.questBox .qTitle{font-size:16px;font-weight:800;color:#1d4e79}
+.questBox .qDesc{font-size:14px;color:#2c5f8a;margin:4px 0;font-weight:600}
+.questBar{height:14px;background:#fff;border:2px solid #4a90d9;border-radius:99px;overflow:hidden;margin:6px 0}
+.questBar i{display:block;height:100%;background:linear-gradient(90deg,#4db8e8,#2e7fd9);border-radius:99px;transition:width .4s}
+.questBtn{background:linear-gradient(180deg,#ffb340,#e08a1e);color:#fff;border:2px solid #b56a0d;border-radius:999px;padding:11px 22px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #b56a0d;width:100%}
+.questBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #b56a0d}
+.questBtn:disabled{opacity:.5}
+.cheatBox{background:linear-gradient(180deg,#ffe3f2,#ffd1e8);border:3px solid #e05a9e;border-radius:16px;padding:10px 12px;margin-top:12px;box-shadow:0 4px 0 #e05a9e}
+.cheatBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cheatBtn{background:linear-gradient(180deg,#ff7ab8,#e83e8c);color:#fff;border:2px solid #b81f68;border-radius:14px;padding:13px 8px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #b81f68;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.cheatBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #b81f68}
 .buildRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.buildBtn{background:rgba(255,255,255,.9);border:2px solid #d8e6bd;border-radius:14px;padding:10px;cursor:pointer;text-align:left;font-size:13px;color:#444}
-.buildBtn b{display:block;font-size:15px;color:#4a5d23;margin-bottom:2px}
-.orderBox{background:rgba(255,255,255,.9);border:2px dashed #e0b84f;border-radius:14px;padding:12px;font-size:14px;color:#555;display:flex;align-items:center;gap:10px}
+.buildBtn{background:linear-gradient(180deg,#fff,#fff3d6);border:2px solid #d9b96a;border-radius:14px;padding:10px;cursor:pointer;text-align:left;font-size:13px;color:#5a4310;box-shadow:0 3px 0 #d9b96a}
+.buildBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #d9b96a}
+.buildBtn b{display:block;font-size:15px;color:#6b4a12;margin-bottom:2px}
+.orderBox{background:linear-gradient(180deg,#fff8e6,#ffedb8);border:3px dashed #e0a83f;border-radius:14px;padding:12px;font-size:14px;color:#5a4310;display:flex;align-items:center;gap:10px;font-weight:600}
 .orderBox .grow{flex:1}
 footer{text-align:center;opacity:.7;font-size:12px;padding:20px}
 </style>
@@ -156,22 +176,40 @@ footer{text-align:center;opacity:.7;font-size:12px;padding:20px}
 <!-- 良田小院 -->
 <section id="farm" class="view">
   <div class="bar"><button class="back" onclick="show('home')">‹ 首页</button><h2>🌾 良田小院</h2><span class="score" id="farmScore">🪙 0</span></div>
-  <div class="stage farmStage">
+  <div class="stage farmStage" id="farmStage">
+    <canvas id="farmScene" width="520" height="300"></canvas>
     <div class="farmTop" id="farmTop"></div>
     <div class="farmMsg" id="farmMsg">选好种子，点空地种下；成熟了点一下收获</div>
     <div class="farmGrid" id="farmGrid"></div>
-    <h3 class="farmH">🌱 选种子（点空地种下）</h3>
-    <div class="seedRow" id="farmSeeds"></div>
-    <h3 class="farmH">📦 仓库与订单</h3>
-    <div class="orderBox" id="farmOrder"></div>
-    <div class="farmBtns" style="margin-top:10px">
-      <button class="farmBtn alt" onclick="farmSellAll()">💰 卖掉仓库全部</button>
-      <button class="farmBtn" onclick="farmExpand()">⛏️ 开垦新田</button>
+    <div class="questBox" id="farmQuest"></div>
+    <div class="farmPanel">
+      <h3 class="farmH">🌱 选种子（点空地种下）</h3>
+      <div class="seedRow" id="farmSeeds"></div>
     </div>
-    <p class="tip" id="farmStock" style="text-align:left"></p>
-    <h3 class="farmH">🏠 建设升级</h3>
-    <div class="buildRow" id="farmBuilds"></div>
-    <p class="tip">进度自动存档，关掉页面作物也会继续长，回来还有离线收益</p>
+    <div class="farmPanel">
+      <h3 class="farmH">📦 仓库与订单</h3>
+      <div class="orderBox" id="farmOrder"></div>
+      <div class="farmBtns" style="margin-top:10px">
+        <button class="farmBtn alt" onclick="farmSellAll()">💰 卖掉仓库全部</button>
+        <button class="farmBtn" onclick="farmExpand()">⛏️ 开垦新田</button>
+      </div>
+      <p class="tip" id="farmStock" style="text-align:left;color:#7a5a20"></p>
+    </div>
+    <div class="farmPanel">
+      <h3 class="farmH">🏠 建设升级（房子会变大哦）</h3>
+      <div class="buildRow" id="farmBuilds"></div>
+    </div>
+    <div class="cheatBox">
+      <h3 class="farmH">🎁 福利专区（随便点）</h3>
+      <div class="cheatBtns">
+        <button class="cheatBtn" onclick="farmCheatCoins()">🪙 金币 +1000</button>
+        <button class="cheatBtn" onclick="farmCheatRipe()">⚡ 一键成熟</button>
+        <button class="cheatBtn" onclick="farmCheatLevel()">⭐ 等级 +1</button>
+        <button class="cheatBtn" onclick="farmCheatLand()">🗺️ 田地全开</button>
+      </div>
+    </div>
+    <p class="tip" style="color:#6b4a12">进度自动存档，关掉页面作物也会继续长，回来还有离线收益</p>
+    <canvas id="farmFx"></canvas>
   </div>
 </section>
 
@@ -916,6 +954,9 @@ function farmLoad(){
 }
 function farmInit(){
   F=farmLoad()||farmDefault();
+  if(!F.stats)F.stats={harvest:{},harvestAll:0,earned:0,orders:0};
+  if(!F.stats.harvest)F.stats.harvest={};
+  if(typeof F.questIdx!=='number')F.questIdx=0;
   if(!F.order)farmNewOrder();
   var away=Math.floor((Date.now()-(F.last||Date.now()))/1000);
   if(away>120){
@@ -957,9 +998,9 @@ function farmHarvest(i,auto){
   var c=farmCrop(p.crop);
   if(farmStockTotal()>=farmCap()){if(!auto)farmMsg('仓库满了！先卖掉或升级仓库');return false}
   p.crop=null;p.at=0;
-  F.stock[c.id]=(F.stock[c.id]||0)+1;
+  F.stock[c.id]=(F.stock[c.id]||0)+1;farmStat('harvest.'+c.id);farmStat('harvestAll');
   farmGainXp(c.xp);
-  if(!auto)farmMsg('收获 '+c.icon+' '+c.name+' ×1，进仓库了，记得卖钱');
+  if(!auto){farmMsg('收获 '+c.icon+' '+c.name+' ×1，进仓库了，记得卖钱');farmFxHarvest(i,c)}
   farmSave();return true;
 }
 function farmPlotTap(i){
@@ -975,7 +1016,7 @@ function farmSellAll(){
     if(n>0){var v=n*farmSellPrice(c);total+=v;parts.push(c.icon+'×'+n);F.stock[c.id]=0}
   });
   if(total<=0){farmMsg('仓库是空的，先种点东西收获吧');return}
-  F.coins+=total;farmMsg('卖出 '+parts.join(' ')+'，到账 '+total+' 金币 🪙');
+  F.coins+=total;farmStat('earned',total);farmMsg('卖出 '+parts.join(' ')+'，到账 '+total+' 金币 🪙');farmFxCoins(total);
   farmSave();farmDraw();
 }
 function farmExpand(){
@@ -995,8 +1036,8 @@ function farmNewOrder(){
 function farmDeliver(){
   var o=F.order;if(!o)return;
   if((F.stock[o.crop]||0)<o.need){farmMsg('订单还差 '+(o.need-(F.stock[o.crop]||0))+' 个，先去种');return}
-  F.stock[o.crop]-=o.need;F.coins+=o.reward;farmGainXp(10);
-  farmMsg('📦 订单完成！奖励 '+o.reward+' 金币');
+  F.stock[o.crop]-=o.need;F.coins+=o.reward;farmStat('orders');farmStat('earned',o.reward);farmGainXp(10);
+  farmMsg('📦 订单完成！奖励 '+o.reward+' 金币');farmFxCoins(o.reward);
   farmNewOrder();farmSave();farmDraw();
 }
 function farmBuildCost(b){return Math.round(b.base*Math.pow(1.8,F.builds[b.id]||0))}
@@ -1010,21 +1051,85 @@ function farmBuild(id){
   farmMsg('🏠 '+b.name+' 升到 '+(lv+1)+' 级！'+b.desc);
   farmSave();farmDraw();
 }
+
+/* ===== 主线任务/章节 ===== */
+var FARM_QUESTS=[
+ {ch:1,title:'🌾 第一章 · 安家落户',desc:'收获 10 个小麦',need:10,get:'harvest.wheat',coins:150,xp:20},
+ {ch:1,title:'🌾 第一章 · 安家落户',desc:'卖货和订单累计赚到 500 金币',need:500,get:'earned',coins:200,xp:25},
+ {ch:1,title:'🌾 第一章 · 安家落户',desc:'开垦到 8 块田',need:8,get:'plots',coins:250,xp:30},
+ {ch:1,title:'🌾 第一章 · 安家落户',desc:'水井建到 1 级',need:1,get:'build.well',coins:300,xp:35},
+ {ch:1,title:'🌾 第一章 · 安家落户',desc:'完成 3 个订单',need:3,get:'orders',coins:400,xp:50,chapterEnd:true},
+ {ch:2,title:'🏡 第二章 · 红火小院',desc:'升到 3 级',need:3,get:'level',coins:500,xp:60},
+ {ch:2,title:'🏡 第二章 · 红火小院',desc:'收获 15 个玉米',need:15,get:'harvest.corn',coins:600,xp:70},
+ {ch:2,title:'🏡 第二章 · 红火小院',desc:'集市建到 1 级',need:1,get:'build.market',coins:700,xp:80},
+ {ch:2,title:'🏡 第二章 · 红火小院',desc:'累计收获 60 个作物',need:60,get:'harvestAll',coins:900,xp:100},
+ {ch:2,title:'🏡 第二章 · 红火小院',desc:'金币攒到 3000',need:3000,get:'coins',coins:1200,xp:130,chapterEnd:true},
+ {ch:3,title:'👑 第三章 · 良田大亨',desc:'田地全部开垦（12 块）',need:12,get:'plots',coins:1500,xp:160},
+ {ch:3,title:'👑 第三章 · 良田大亨',desc:'仓库建到 2 级',need:2,get:'build.barn',coins:1800,xp:190},
+ {ch:3,title:'👑 第三章 · 良田大亨',desc:'收获 8 个西瓜',need:8,get:'harvest.melon',coins:2200,xp:230},
+ {ch:3,title:'👑 第三章 · 良田大亨',desc:'雇一位雇工',need:1,get:'build.worker',coins:2800,xp:280},
+ {ch:3,title:'👑 第三章 · 良田大亨',desc:'升到 6 级，种上葡萄',need:6,get:'level',coins:5000,xp:400,chapterEnd:true}
+];
+function farmStat(k,n){
+  if(!F)return;if(!F.stats)F.stats={harvest:{},harvestAll:0,earned:0,orders:0};
+  n=n||1;
+  if(k.indexOf('harvest.')===0){var c=k.slice(8);F.stats.harvest[c]=(F.stats.harvest[c]||0)+n}
+  else F.stats[k]=(F.stats[k]||0)+n;
+}
+function farmQuestVal(q){
+  if(!F.stats)F.stats={harvest:{},harvestAll:0,earned:0,orders:0};
+  if(q.get==='coins')return F.coins;
+  if(q.get==='level')return F.level;
+  if(q.get==='plots')return F.plots.filter(function(p){return p.unlocked}).length;
+  if(q.get.indexOf('build.')===0)return F.builds[q.get.slice(6)]||0;
+  if(q.get.indexOf('harvest.')===0)return (F.stats.harvest||{})[q.get.slice(8)]||0;
+  return F.stats[q.get]||0;
+}
+function farmQuestClaim(){
+  var q=FARM_QUESTS[F.questIdx||0];if(!q)return;
+  if(farmQuestVal(q)<q.need)return;
+  F.coins+=q.coins;farmGainXp(q.xp);F.questIdx=(F.questIdx||0)+1;
+  if(q.chapterEnd){
+    farmMsg('🎉🎉 第 '+q.ch+' 章通关！奖励 '+q.coins+' 金币 + '+q.xp+' 经验，下一章开启！');
+    farmFxText('🎉 第'+q.ch+'章通关！');farmFxCoins(q.coins);
+    setTimeout(function(){farmFxText('🏆 太厉害了！')},450);
+  }else{
+    farmMsg('✅ 任务完成！奖励 '+q.coins+' 金币 + '+q.xp+' 经验');
+    farmFxText('✅ 任务完成 +'+q.coins);farmFxCoins(q.coins);
+  }
+  if(F.questIdx>=FARM_QUESTS.length)farmMsg('👑 全部主线通关！你就是良田大亨，自由经营吧！');
+  farmSave();farmDraw();
+}
+function farmQuestDraw(){
+  var el=document.getElementById('farmQuest');if(!el)return;
+  var idx=F.questIdx||0,q=FARM_QUESTS[idx];
+  if(!q){el.innerHTML='<div class="qTitle">👑 主线全部通关！</div><div class="qDesc">良田大亨就是你，自由经营，继续赚钱升级吧 🎉</div>';return}
+  var v=Math.min(farmQuestVal(q),q.need),pct=Math.round(v/q.need*100),done=v>=q.need;
+  el.innerHTML='<div class="qTitle">📜 '+q.title+'（任务 '+(idx+1)+'/'+FARM_QUESTS.length+'）</div>'+
+    '<div class="qDesc">'+q.desc+'　进度 '+v+' / '+q.need+'</div>'+
+    '<div class="questBar"><i style="width:'+pct+'%"></i></div>'+
+    '<button class="questBtn" '+(done?'':'disabled')+' onclick="farmQuestClaim()">'+(done?'🎁 领取奖励：🪙'+q.coins+' + ⭐'+q.xp+'经验':'奖励 🪙'+q.coins+' + ⭐'+q.xp+'经验（未完成）')+'</button>';
+}
 function farmDraw(){
   if(!F)farmInit();
   document.getElementById('farmScore').textContent='🪙 '+F.coins;
+  var xpPct=Math.min(100,Math.round(F.xp/(50*F.level)*100));
   document.getElementById('farmTop').innerHTML=
-    '<span>🪙 金币 '+F.coins+'</span><span>⭐ '+F.level+' 级（经验 '+F.xp+'/'+(50*F.level)+'）</span>'+
+    '<span>🪙 '+F.coins+'</span>'+
+    '<span class="xpWrap">⭐ '+F.level+'级<span class="xpBar"><i style="width:'+xpPct+'%"></i></span>'+F.xp+'/'+(50*F.level)+'</span>'+
     '<span>📦 仓库 '+farmStockTotal()+'/'+farmCap()+'</span>';
   if(farmMsgText)document.getElementById('farmMsg').textContent=farmMsgText;
   var g=document.getElementById('farmGrid'),html='';
   F.plots.forEach(function(p,i){
-    if(!p.unlocked){html+='<div class="plot locked" onclick="farmPlotTap('+i+')"><div class="pe">🌿</div><div class="pl">待开垦</div></div>';return}
-    if(!p.crop){html+='<div class="plot" onclick="farmPlotTap('+i+')"><div class="pe">🟫</div><div class="pl">空地 · 点我种</div></div>';return}
-    var c=farmCrop(p.crop),pr=farmProgress(p),pct=Math.round(pr*100);
-    var stage=pr>=1?c.icon:(pr<0.35?'🌱':(pr<0.75?'🌿':c.icon));
-    var label=pr>=1?c.name+' 成熟啦！点我收':c.name+' '+pct+'%';
-    html+='<div class="plot'+(pr>=1?' mature':'')+'" onclick="farmPlotTap('+i+')"><div class="pe">'+stage+'</div><div class="pl">'+label+'</div><div class="bar2"><i style="width:'+pct+'%"></i></div></div>';
+    var label,cls='plot';
+    if(!p.unlocked)label='🌿 待开垦';
+    else if(!p.crop)label='空地 · 点我种';
+    else{var c=farmCrop(p.crop),pr=farmProgress(p);
+      if(pr>=1){label=c.name+' 成熟啦！点我收';cls+=' mature'}
+      else label=c.name+' '+Math.round(pr*100)+'%';}
+    html+='<div class="'+cls+'" id="farmPlot'+i+'" onclick="farmPlotTap('+i+')"><canvas width="160" height="130" data-plot="'+i+'"></canvas><div class="pl">'+label+'</div>';
+    if(p.crop){var pr2=farmProgress(p);html+='<div class="bar2"><i style="width:'+Math.round(pr2*100)+'%"></i></div>'}
+    html+='</div>';
   });
   g.innerHTML=html;
   var sh='';
@@ -1043,7 +1148,280 @@ function farmDraw(){
     bh+='<button class="buildBtn" onclick="farmBuild(\''+b.id+'\')"><b>'+b.name+' Lv'+lv+'</b>'+b.desc+'<br>'+(lv>=b.max?'已满级':'升级 🪙 '+farmBuildCost(b))+'</button>';
   });
   document.getElementById('farmBuilds').innerHTML=bh;
+  farmQuestDraw();
+  farmPaintAll(performance.now());
 }
+/* ===== 福利 ===== */
+function farmCheatCoins(){F.coins+=1000;farmMsg('🎁 福利到账：金币 +1000！');farmFxCoins(1000);farmSave();farmDraw()}
+function farmCheatRipe(){
+  var n=0;F.plots.forEach(function(p){if(p.crop){var c=farmCrop(p.crop);p.at=Date.now()-c.grow*1000;n++}});
+  farmMsg(n>0?'⚡ '+n+' 块作物全部成熟啦，快收获！':'⚡ 田里还没种东西，先种点再点我');
+  farmFxText('⚡ 全部成熟！');farmSave();farmDraw();
+}
+function farmCheatLevel(){F.level++;F.xp=0;farmMsg('⭐ 等级 +1，现在 '+F.level+' 级！');farmFxText('⭐ '+F.level+' 级！');farmSave();farmDraw()}
+function farmCheatLand(){
+  var n=0;F.plots.forEach(function(p){if(!p.unlocked){p.unlocked=true;n++}});
+  farmMsg(n>0?'🗺️ 田地全开！新增 '+n+' 块田':'🗺️ 田地已经全开啦');
+  farmFxText('🗺️ 田地全开！');farmSave();farmDraw();
+}
+/* ===== 画面：场景与作物手绘 ===== */
+var farmFxParts=[];
+function farmFxSpawn(x,y,text,big){
+  farmFxParts.push({x:x,y:y,text:text,t0:performance.now(),big:!!big});
+  for(var i=0;i<7;i++)farmFxParts.push({x:x+(Math.random()-0.5)*50,y:y,coin:true,vx:(Math.random()-0.5)*1.6,vy:-2-Math.random()*2,t0:performance.now()});
+}
+function farmFxCenter(el){
+  var st=document.getElementById('farmStage');if(!st||!el)return{x:200,y:200};
+  var a=el.getBoundingClientRect(),b=st.getBoundingClientRect();
+  return{x:a.left-b.left+a.width/2,y:a.top-b.top+a.height/2};
+}
+function farmFxHarvest(i,c){var p=farmFxCenter(document.getElementById('farmPlot'+i));farmFxSpawn(p.x,p.y,c.icon+' +1')}
+function farmFxCoins(n){var p=farmFxCenter(document.getElementById('farmTop'));farmFxSpawn(p.x,p.y+30,'🪙 +'+n,true)}
+function farmFxText(t){var p=farmFxCenter(document.getElementById('farmScene'));farmFxSpawn(p.x,p.y,t,true)}
+function farmRR(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function farmCircle(x,cx,cy,r,col){x.fillStyle=col;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}
+function farmTree(x,cx,cy,s,t){
+  x.fillStyle='#7c4f26';x.fillRect(cx-3*s,cy,6*s,22*s);
+  var sway=Math.sin(t/900+cx)*2*s;
+  farmCircle(x,cx+sway,cy-16*s,17*s,'#3f9e3a');farmCircle(x,cx-13*s+sway,cy-6*s,12*s,'#57b52a');farmCircle(x,cx+13*s+sway,cy-6*s,12*s,'#2f8f2f');
+  farmCircle(x,cx-6*s+sway,cy-14*s,2.4*s,'#ff5a5a');farmCircle(x,cx+8*s+sway,cy-20*s,2.4*s,'#ff5a5a');farmCircle(x,cx+2*s+sway,cy-6*s,2.4*s,'#ffb340');
+}
+function farmFarmer(x,cx,cy,s,t,hat){
+  var bob=Math.abs(Math.sin(t/180))*3*s,leg=Math.sin(t/180)*7*s;
+  x.strokeStyle='#3a5a8c';x.lineWidth=4.5*s;x.lineCap='round';
+  x.beginPath();x.moveTo(cx,cy-14*s-bob);x.lineTo(cx-leg,cy);x.moveTo(cx,cy-14*s-bob);x.lineTo(cx+leg,cy);x.stroke();
+  x.fillStyle='#e8542e';farmRR(x,cx-7*s,cy-30*s-bob,14*s,17*s,5*s);x.fill();
+  x.strokeStyle='#f2c184';x.lineWidth=4*s;
+  x.beginPath();x.moveTo(cx-6*s,cy-26*s-bob);x.lineTo(cx-12*s,cy-16*s-bob+leg*0.5);x.moveTo(cx+6*s,cy-26*s-bob);x.lineTo(cx+12*s,cy-16*s-bob-leg*0.5);x.stroke();
+  farmCircle(x,cx,cy-37*s-bob,7.5*s,'#f7cf9f');
+  x.fillStyle=hat||'#f5c542';x.beginPath();x.ellipse(cx,cy-42*s-bob,13*s,4*s,0,0,7);x.fill();
+  x.beginPath();x.arc(cx,cy-42*s-bob,7*s,Math.PI,0);x.fill();
+}
+function farmHouse(x,cx,base,lv,t){
+  var w=74+Math.min(lv,8)*7,h=52+Math.min(lv,8)*5;
+  x.fillStyle='rgba(0,0,0,.15)';x.beginPath();x.ellipse(cx,base+4,w*0.62,8,0,0,7);x.fill();
+  x.fillStyle='#fff3d6';farmRR(x,cx-w/2,base-h,w,h,6);x.fill();x.strokeStyle='#c98f3d';x.lineWidth=2;x.stroke();
+  x.fillStyle='#c0392b';x.beginPath();x.moveTo(cx-w/2-12,base-h+4);x.lineTo(cx,base-h-34-Math.min(lv,8)*2);x.lineTo(cx+w/2+12,base-h+4);x.closePath();x.fill();
+  x.fillStyle='#8a5a2e';farmRR(x,cx-11,base-34,22,34,8);x.fill();farmCircle(x,cx+6,base-17,2.5,'#ffd93b');
+  x.fillStyle='#bfe8ff';farmRR(x,cx-w/2+9,base-h+13,17,17,4);x.fill();farmRR(x,cx+w/2-26,base-h+13,17,17,4);x.fill();
+  x.strokeStyle='#8a5a2e';x.lineWidth=2;x.strokeRect(cx-w/2+9,base-h+13,17,17);x.strokeRect(cx+w/2-26,base-h+13,17,17);
+  if(lv>=3){x.fillStyle='#a9743f';x.fillRect(cx+w/2-20,base-h-30,11,24);
+    for(var i=0;i<3;i++){var yy=base-h-36-((t/28+i*16)%44);farmCircle(x,cx+w/2-14+Math.sin(t/500+i)*3,yy,5+i*2,'rgba(255,255,255,.75)')}}
+  if(lv>=5){x.fillStyle='#ffd93b';x.font='bold 13px sans-serif';x.textAlign='center';x.fillText('★ 豪宅 ★',cx,base-h-40-Math.min(lv,8)*2)}
+}
+function farmWellDraw(x,cx,base,lv,t){
+  if(lv<=0)return;var s=0.8+lv*0.14;
+  x.fillStyle='#9aa3ad';farmRR(x,cx-17*s,base-20*s,34*s,20*s,5*s);x.fill();
+  x.fillStyle='#5b7a8c';x.beginPath();x.ellipse(cx,base-20*s,17*s,6*s,0,0,7);x.fill();
+  x.fillStyle='#4db8e8';x.beginPath();x.ellipse(cx,base-20*s,13*s,4*s,0,0,7);x.fill();
+  x.strokeStyle='#7c4f26';x.lineWidth=4*s;x.beginPath();x.moveTo(cx-15*s,base-18*s);x.lineTo(cx-15*s,base-46*s);x.moveTo(cx+15*s,base-18*s);x.lineTo(cx+15*s,base-46*s);x.stroke();
+  x.fillStyle='#c0392b';x.beginPath();x.moveTo(cx-22*s,base-44*s);x.lineTo(cx,base-60*s);x.lineTo(cx+22*s,base-44*s);x.closePath();x.fill();
+  var by=base-38*s+Math.sin(t/600)*3*s;
+  x.strokeStyle='#555';x.lineWidth=1.6;x.beginPath();x.moveTo(cx,base-46*s);x.lineTo(cx,by);x.stroke();
+  x.fillStyle='#8a5a2e';farmRR(x,cx-6*s,by,12*s,10*s,2*s);x.fill();
+}
+function farmMarketDraw(x,cx,base,lv){
+  if(lv<=0)return;var s=0.85+lv*0.13;
+  x.fillStyle='#a9743f';farmRR(x,cx-30*s,base-22*s,60*s,22*s,4*s);x.fill();
+  x.strokeStyle='#7c4f26';x.lineWidth=4*s;x.beginPath();x.moveTo(cx-27*s,base-20*s);x.lineTo(cx-27*s,base-48*s);x.moveTo(cx+27*s,base-20*s);x.lineTo(cx+27*s,base-48*s);x.stroke();
+  for(var i=0;i<6;i++){x.fillStyle=i%2?'#fff':'#e8542e';x.beginPath();var ax=cx-34*s+i*11.4*s;x.moveTo(ax,base-46*s);x.lineTo(ax+5.7*s,base-60*s);x.lineTo(ax+11.4*s,base-46*s);x.closePath();x.fill()}
+  var cols=['#ff5a5a','#ffb340','#7ed321','#ffd93b','#b57edc'];
+  for(var j=0;j<5;j++)farmCircle(x,cx-20*s+j*10*s,base-27*s,5*s,cols[j]);
+  if(lv>=3){x.fillStyle='#6b4a12';x.font='bold '+(11*s)+'px sans-serif';x.textAlign='center';x.fillText('集市',cx,base-64*s)}
+}
+function farmBarnDraw(x,cx,base,lv){
+  if(lv<=0)return;var s=0.8+lv*0.14,w=52*s,h=42*s;
+  x.fillStyle='#b03a2e';farmRR(x,cx-w/2,base-h,w,h,5);x.fill();
+  x.fillStyle='#7c2d24';x.beginPath();x.moveTo(cx-w/2-7,base-h+3);x.lineTo(cx,base-h-22*s);x.lineTo(cx+w/2+7,base-h+3);x.closePath();x.fill();
+  x.strokeStyle='#fff3d6';x.lineWidth=3;x.strokeRect(cx-11*s,base-26*s,22*s,26*s);
+  x.beginPath();x.moveTo(cx-11*s,base-26*s);x.lineTo(cx+11*s,base);x.moveTo(cx+11*s,base-26*s);x.lineTo(cx-11*s,base);x.stroke();
+  x.fillStyle='#ffd93b';x.font='bold '+(12*s)+'px sans-serif';x.textAlign='center';x.fillText('仓',cx,base-h-8*s);
+}
+function farmScenePaint(t){
+  var cv=document.getElementById('farmScene');if(!cv||!F)return;
+  var x=cv.getContext('2d'),W=cv.width,H=cv.height;
+  var sky=x.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#6ec6f5');sky.addColorStop(0.55,'#bdeaff');sky.addColorStop(0.56,'#a8dd7a');sky.addColorStop(1,'#6fbf3f');
+  x.fillStyle=sky;x.fillRect(0,0,W,H);
+  var sx=W-64,sy=46;
+  farmCircle(x,sx,sy,30,'rgba(255,220,80,.4)');farmCircle(x,sx,sy,21,'#ffd93b');
+  x.strokeStyle='rgba(255,190,40,.8)';x.lineWidth=3;x.lineCap='round';
+  for(var i=0;i<8;i++){var a=i*Math.PI/4+t/2400;x.beginPath();x.moveTo(sx+Math.cos(a)*27,sy+Math.sin(a)*27);x.lineTo(sx+Math.cos(a)*35,sy+Math.sin(a)*35);x.stroke()}
+  x.fillStyle='rgba(255,255,255,.95)';
+  for(var ci=0;ci<3;ci++){
+    var cx=((t/(34+ci*14)+ci*210)%(W+160))-80,cy=30+ci*26,cs=1-ci*0.18;
+    x.beginPath();x.ellipse(cx,cy,34*cs,14*cs,0,0,7);x.ellipse(cx-24*cs,cy+4,22*cs,11*cs,0,0,7);x.ellipse(cx+25*cs,cy+4,24*cs,12*cs,0,0,7);x.fill();
+  }
+  x.fillStyle='#7fb069';x.beginPath();x.moveTo(0,168);x.quadraticCurveTo(90,104,190,162);x.quadraticCurveTo(300,96,410,158);x.quadraticCurveTo(480,124,W,156);x.lineTo(W,190);x.lineTo(0,190);x.closePath();x.fill();
+  x.fillStyle='#5da24a';x.beginPath();x.moveTo(0,186);x.quadraticCurveTo(140,140,280,182);x.quadraticCurveTo(420,142,W,180);x.lineTo(W,H);x.lineTo(0,H);x.closePath();x.fill();
+  var base=252;
+  x.fillStyle='#e8d3a0';x.beginPath();x.moveTo(196,H);x.quadraticCurveTo(232,262,214,base-6);x.lineTo(258,base-6);x.quadraticCurveTo(268,266,300,H);x.closePath();x.fill();
+  x.fillStyle='rgba(160,120,60,.35)';
+  for(var si=0;si<5;si++){x.beginPath();x.ellipse(240+((si*37)%36)-16,262+si*8,7,3,0,0,7);x.fill()}
+  farmTree(x,36,base-8,1.05,t);farmTree(x,W-30,base-14,0.9,t+700);farmTree(x,150,base-34,0.62,t+300);
+  farmHouse(x,108,base,F.level,t);
+  farmBarnDraw(x,318,base,F.builds.barn||0);
+  farmMarketDraw(x,424,base,F.builds.market||0);
+  farmWellDraw(x,238,base+16,F.builds.well||0,t);
+  x.strokeStyle='#a9743f';x.lineWidth=4;x.lineCap='round';
+  x.beginPath();x.moveTo(6,base+26);x.lineTo(180,base+26);x.moveTo(6,base+38);x.lineTo(180,base+38);x.stroke();
+  x.fillStyle='#8a5a2e';for(var fi=0;fi<7;fi++)x.fillRect(10+fi*27,base+16,6,32);
+  x.beginPath();x.moveTo(340,base+30);x.lineTo(W-6,base+30);x.stroke();
+  for(var fj=0;fj<7;fj++)x.fillRect(346+fj*26,base+20,6,28);
+  var flowerCols=['#ff7ab8','#ffd93b','#fff','#b57edc','#ff8c42'];
+  for(var fl=0;fl<26;fl++){
+    var fx=(fl*83)%W,fy=base+18+((fl*47)%40);
+    if(fx>190&&fx<310)continue;
+    x.strokeStyle='#3f9e3a';x.lineWidth=1.6;x.beginPath();x.moveTo(fx,fy+6);x.lineTo(fx,fy);x.stroke();
+    farmCircle(x,fx,fy-2,3,flowerCols[fl%5]);farmCircle(x,fx,fy-2,1.2,'#fff3b0');
+  }
+  var walk=(t/26)%(W+120)-60;
+  farmFarmer(x,walk,base+34,0.95,t);
+  if(F.builds.worker>0){var wx=W-((t/34)%(W+120))+60;farmFarmer(x,wx,base+44,0.85,t+900,'#4db8e8')}
+  x.fillStyle='rgba(255,255,255,.9)';farmRR(x,10,10,150,30,15);x.fill();
+  x.fillStyle='#6b4a12';x.font='bold 15px sans-serif';x.textAlign='left';
+  x.fillText('🏡 良田小院 · '+F.level+'级',20,30);
+}
+function farmCropPaint(x,c,pr,cx,base,t,seed){
+  var sway=Math.sin(t/520+seed*1.7)*3;
+  if(pr<0.18){
+    x.fillStyle='#5d3a17';x.beginPath();x.ellipse(cx,base,13,5,0,0,7);x.fill();
+    farmCircle(x,cx-4,base-3,2.6,'#e8d3a0');farmCircle(x,cx+4,base-4,2.6,'#e8d3a0');farmCircle(x,cx,base-7,2.6,'#f5e6bd');
+    return;
+  }
+  var h=16+pr*46;
+  x.strokeStyle='#3f9e3a';x.lineCap='round';
+  if(c.id==='grape'){
+    x.strokeStyle='#7c4f26';x.lineWidth=4;x.beginPath();x.moveTo(cx,base);x.lineTo(cx+sway*0.4,base-h);x.stroke();
+    x.strokeStyle='#a9743f';x.lineWidth=3;x.beginPath();x.moveTo(cx-30,base-h-4);x.lineTo(cx+30,base-h-4);x.stroke();
+    farmCircle(x,cx-20+sway,base-h+2,10,'#57b52a');farmCircle(x,cx+18+sway,base-h+2,10,'#3f9e3a');farmCircle(x,cx+sway,base-h-6,11,'#6fbf3f');
+    if(pr>=0.55){var gs=pr>=1?1:0.65;
+      [[-16,8],[14,10],[0,16]].forEach(function(o){
+        for(var gi=0;gi<6;gi++)farmCircle(x,cx+o[0]*gs+sway+(gi%3-1)*6*gs,base-h+o[1]+Math.floor(gi/3)*7*gs,4.4*gs,'#8e44ad');
+      });}
+    return;
+  }
+  if(c.id==='pumpkin'||c.id==='melon'){
+    x.lineWidth=3.4;x.beginPath();x.moveTo(cx,base);x.quadraticCurveTo(cx+16,base-8,cx+26+sway,base-14);x.stroke();
+    farmCircle(x,cx-22,base-8,11,'#57b52a');farmCircle(x,cx+24+sway,base-16,10,'#3f9e3a');farmCircle(x,cx+2,base-16,9,'#6fbf3f');
+    if(pr>=0.5){var r=(pr>=1?21:13),fy=base-r+4+((pr>=1)?Math.sin(t/300+seed)*1.6:0);
+      if(c.id==='pumpkin'){
+        x.fillStyle='#f07d18';x.beginPath();x.ellipse(cx,fy,r,r*0.82,0,0,7);x.fill();
+        x.strokeStyle='#c85f0a';x.lineWidth=2.4;
+        [-0.55,0,0.55].forEach(function(k){x.beginPath();x.ellipse(cx+k*r,fy,r*0.34,r*0.8,0,0,7);x.stroke()});
+        x.strokeStyle='#3f9e3a';x.lineWidth=4;x.beginPath();x.moveTo(cx,fy-r*0.8);x.quadraticCurveTo(cx+5,fy-r-7,cx+11,fy-r-5);x.stroke();
+      }else{
+        x.fillStyle='#2f9e44';x.beginPath();x.ellipse(cx,fy,r+3,r*0.78,0,0,7);x.fill();
+        x.strokeStyle='#176b2a';x.lineWidth=3.4;
+        [-0.6,-0.25,0.15,0.55].forEach(function(k){x.beginPath();x.moveTo(cx+k*(r+3),fy-r*0.66);x.quadraticCurveTo(cx+k*(r+7),fy,cx+k*(r+3),fy+r*0.66);x.stroke()});
+        farmCircle(x,cx-r*0.4,fy-r*0.4,4,'rgba(255,255,255,.5)');
+      }}
+    return;
+  }
+  var stalks=c.id==='wheat'?5:3;
+  for(var i=0;i<stalks;i++){
+    var ox=(i-(stalks-1)/2)*11,topX=cx+ox+sway*(0.6+pr*0.6),topY=base-h-(i%2)*6;
+    x.strokeStyle=c.id==='wheat'&&pr>=0.75?'#d9a51f':'#3f9e3a';x.lineWidth=3.2;
+    x.beginPath();x.moveTo(cx+ox,base);x.quadraticCurveTo(cx+ox+sway*0.4,base-h*0.55,topX,topY);x.stroke();
+    x.fillStyle='#57b52a';
+    x.beginPath();x.ellipse(cx+ox-7,base-h*0.42,8,3.4,-0.7,0,7);x.fill();
+    x.beginPath();x.ellipse(cx+ox+7,base-h*0.58,8,3.4,0.7,0,7);x.fill();
+    if(pr<0.45)continue;
+    if(c.id==='wheat'){
+      x.fillStyle=pr>=1?'#f5c542':'#d9c26a';
+      for(var wi=0;wi<5;wi++){x.beginPath();x.ellipse(topX+(wi%2?4.4:-4.4),topY+wi*5,4.6,7,(wi%2?0.6:-0.6),0,7);x.fill()}
+    }else if(c.id==='corn'){
+      if(i===1){var cy2=base-h*0.62;
+        x.fillStyle='#ffd93b';x.beginPath();x.ellipse(cx+13+sway,cy2,7,15,0.35,0,7);x.fill();
+        x.strokeStyle='#e0a83f';x.lineWidth=1.4;
+        for(var ki=0;ki<4;ki++){x.beginPath();x.moveTo(cx+8+sway,cy2-9+ki*6);x.lineTo(cx+19+sway,cy2-6+ki*6);x.stroke()}
+        x.fillStyle='#57b52a';x.beginPath();x.ellipse(cx+7+sway,cy2+11,5,11,0.5,0,7);x.fill();
+        x.beginPath();x.ellipse(cx+19+sway,cy2+11,5,11,-0.4,0,7);x.fill();
+      }
+      x.strokeStyle='#e8d3a0';x.lineWidth=2;
+      for(var ti=-1;ti<=1;ti++){x.beginPath();x.moveTo(topX,topY);x.lineTo(topX+ti*7,topY-11);x.stroke()}
+    }else if(c.id==='tomato'){
+      if(pr>=0.6){var tr=pr>=1?8:5.5;
+        [[-13,-30],[12,-40],[0,-18]].forEach(function(o){
+          farmCircle(x,cx+o[0]+sway,base+o[1]*(0.6+pr*0.5),tr,pr>=1?'#e83e2e':'#f28c6a');
+          farmCircle(x,cx+o[0]-2+sway,base+o[1]*(0.6+pr*0.5)-2,2,'rgba(255,255,255,.65)');
+        });}
+    }
+  }
+}
+function farmPlotPaint(cv,p,i,t){
+  var x=cv.getContext('2d'),W=cv.width,H=cv.height;
+  x.clearRect(0,0,W,H);
+  if(!p.unlocked){
+    var gg=x.createLinearGradient(0,0,0,H);gg.addColorStop(0,'#9ed07a');gg.addColorStop(1,'#6fbf3f');
+    x.fillStyle=gg;x.fillRect(0,0,W,H);
+    for(var gi=0;gi<16;gi++){var gx=(gi*47+i*29)%W,gy=18+((gi*61)%(H-30));
+      x.strokeStyle='#3f9e3a';x.lineWidth=2;x.beginPath();x.moveTo(gx,gy);x.lineTo(gx-3,gy-9);x.moveTo(gx,gy);x.lineTo(gx+3,gy-11);x.stroke();}
+    farmCircle(x,34,34,7,'#ff7ab8');farmCircle(x,W-36,44,6,'#ffd93b');farmCircle(x,W-52,H-30,6,'#fff');
+    x.font='30px sans-serif';x.textAlign='center';x.fillText('🔒',W/2,H/2+8);
+    return;
+  }
+  var sg=x.createLinearGradient(0,0,0,H);sg.addColorStop(0,'#b57f45');sg.addColorStop(1,'#7c4f26');
+  x.fillStyle=sg;x.fillRect(0,0,W,H);
+  for(var r2=0;r2<4;r2++){
+    var ry=26+r2*27;
+    x.fillStyle='rgba(0,0,0,.22)';x.beginPath();x.ellipse(W/2,ry+8,W*0.46,9,0,0,7);x.fill();
+    x.fillStyle='#c98f52';x.beginPath();x.ellipse(W/2,ry,W*0.46,9,0,0,7);x.fill();
+  }
+  x.fillStyle='rgba(90,55,20,.5)';
+  for(var di=0;di<14;di++)farmCircle(x,(di*53+i*31)%W,14+((di*37)%(H-24)),2.2,'rgba(90,55,20,.5)');
+  if(!p.crop){
+    x.font='26px sans-serif';x.textAlign='center';x.fillText('🌱',W/2,H/2+4);
+    x.fillStyle='rgba(255,255,255,.85)';x.font='bold 12px sans-serif';x.fillText('点我种下',W/2,H/2+26);
+    return;
+  }
+  var c=farmCrop(p.crop),pr=farmProgress(p);
+  if(pr>=1){
+    var glow=0.35+Math.sin(t/260+i)*0.18;
+    x.fillStyle='rgba(255,220,80,'+glow+')';x.fillRect(0,0,W,H);
+    for(var spi=0;spi<6;spi++){
+      var spx=(spi*67+i*41)%W,spy=16+((spi*43+Math.floor(t/14))%(H-26));
+      x.fillStyle='#fff3b0';x.font='13px sans-serif';x.textAlign='center';x.fillText('✦',spx,spy);
+    }
+  }
+  farmCropPaint(x,c,pr,W/2-34,H-18,t,i*3+1);
+  farmCropPaint(x,c,pr,W/2+2,H-12,t,i*3+2);
+  farmCropPaint(x,c,pr,W/2+38,H-18,t,i*3+3);
+}
+function farmFxPaint(t){
+  var cv=document.getElementById('farmFx'),st=document.getElementById('farmStage');
+  if(!cv||!st)return;
+  if(cv.width!==st.clientWidth||cv.height!==st.clientHeight){cv.width=st.clientWidth;cv.height=st.clientHeight}
+  var x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);
+  farmFxParts=farmFxParts.filter(function(p){return t-p.t0<1500});
+  farmFxParts.forEach(function(p){
+    var age=(t-p.t0)/1000;
+    if(p.coin){
+      var cx2=p.x+p.vx*age*46,cy2=p.y+p.vy*age*46+age*age*90;
+      farmCircle(x,cx2,cy2,8,'#ffd93b');x.strokeStyle='#e0a83f';x.lineWidth=2;x.beginPath();x.arc(cx2,cy2,8,0,7);x.stroke();
+      x.fillStyle='#b56a0d';x.font='bold 10px sans-serif';x.textAlign='center';x.fillText('¥',cx2,cy2+3.5);
+    }else{
+      var yy=p.y-age*52,alpha=Math.max(0,1-age/1.5);
+      x.globalAlpha=alpha;x.font='800 '+(p.big?24:19)+'px sans-serif';x.textAlign='center';
+      x.lineWidth=4;x.strokeStyle='rgba(107,74,18,.85)';x.strokeText(p.text,p.x,yy);
+      x.fillStyle='#fff3b0';x.fillText(p.text,p.x,yy);x.globalAlpha=1;
+    }
+  });
+}
+function farmPaintAll(t){
+  if(!F)return;
+  farmScenePaint(t);
+  document.querySelectorAll('#farmGrid canvas').forEach(function(cv){
+    var i=+cv.getAttribute('data-plot');farmPlotPaint(cv,F.plots[i],i,t);
+  });
+  farmFxPaint(t);
+}
+var farmAnimOn=false;
+function farmAnimLoop(t){
+  var on=document.getElementById('farm')&&document.getElementById('farm').classList.contains('on');
+  if(on&&F)farmPaintAll(t);
+  requestAnimationFrame(farmAnimLoop);
+}
+if(!farmAnimOn){farmAnimOn=true;requestAnimationFrame(farmAnimLoop)}
 function farmPick(id){
   var c=farmCrop(id);
   if(F.level<c.lv){farmMsg(c.icon+' '+c.name+' 需要 '+c.lv+' 级，收获涨经验升级吧');return}
