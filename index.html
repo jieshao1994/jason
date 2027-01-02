@@ -37,6 +37,36 @@ canvas{display:block;margin:0 auto;max-width:100%;border-radius:10px;touch-actio
 .pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
 #g2048{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#bbada0;padding:8px;border-radius:12px;max-width:400px;margin:0 auto;touch-action:none}
 #g2048 div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;border-radius:8px;background:#cdc1b4;color:#776e65}
+/* 种田 */
+.farmStage{background:linear-gradient(180deg,#bfe8a8,#eaf7d8 55%,#f7ecd2);text-align:left}
+.farmTop{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.farmTop span{background:rgba(255,255,255,.85);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;color:#4a5d23}
+.farmMsg{min-height:22px;text-align:center;color:#5b7a2a;font-weight:600;font-size:14px;margin:4px 0 8px}
+.farmGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.plot{aspect-ratio:1;border-radius:14px;background:linear-gradient(180deg,#a9743f,#8a5a2e);border:3px solid #7c4f26;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:#fff;position:relative;overflow:hidden;padding:4px}
+.plot:active{transform:scale(.97)}
+.plot.locked{background:repeating-linear-gradient(45deg,#9db38a,#9db38a 10px,#8aa578 10px,#8aa578 20px);border-color:#718c5f}
+.plot .pe{font-size:38px;line-height:1.15;text-shadow:0 2px 4px rgba(0,0,0,.3)}
+.plot .pl{font-size:12px;font-weight:600}
+.plot .bar2{width:86%;height:7px;background:rgba(0,0,0,.35);border-radius:99px;margin-top:5px;overflow:hidden}
+.plot .bar2 i{display:block;height:100%;background:#8ee63f;border-radius:99px;transition:width .4s}
+.plot.mature{border-color:#ffd93b;box-shadow:0 0 0 3px rgba(255,217,59,.55),0 6px 14px rgba(0,0,0,.2);animation:farmPulse 1s infinite alternate}
+@keyframes farmPulse{from{transform:scale(1)}to{transform:scale(1.03)}}
+.farmH{margin:16px 0 8px;font-size:16px;color:#4a5d23}
+.seedRow{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.seedBtn{flex:0 0 auto;background:#fff;border:2px solid #cfe3b0;border-radius:14px;padding:8px 10px;cursor:pointer;text-align:center;font-size:12px;color:#444;min-width:76px}
+.seedBtn .se{font-size:28px;display:block}
+.seedBtn.sel{border-color:#5b9e2e;background:#eef9dc;box-shadow:0 3px 8px rgba(91,158,46,.35)}
+.seedBtn.lock{opacity:.45}
+.farmBtns{display:flex;flex-wrap:wrap;gap:8px}
+.farmBtn{background:#5b9e2e;color:#fff;border:0;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer}
+.farmBtn.alt{background:#e08a1e}
+.farmBtn:disabled{opacity:.45}
+.buildRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.buildBtn{background:rgba(255,255,255,.9);border:2px solid #d8e6bd;border-radius:14px;padding:10px;cursor:pointer;text-align:left;font-size:13px;color:#444}
+.buildBtn b{display:block;font-size:15px;color:#4a5d23;margin-bottom:2px}
+.orderBox{background:rgba(255,255,255,.9);border:2px dashed #e0b84f;border-radius:14px;padding:12px;font-size:14px;color:#555;display:flex;align-items:center;gap:10px}
+.orderBox .grow{flex:1}
 footer{text-align:center;opacity:.7;font-size:12px;padding:20px}
 </style>
 </head>
@@ -53,6 +83,7 @@ footer{text-align:center;opacity:.7;font-size:12px;padding:20px}
     <div class="card" onclick="show('jump')"><div class="icon">🐸</div><h2>跳一跳</h2><p>按住蓄力，松手起跳</p></div>
     <div class="card" onclick="show('miner')"><div class="icon">⛏️</div><h2>黄金矿工</h2><p>放钩抓金，闯关冲分</p></div>
     <div class="card" onclick="show('plane')"><div class="icon">✈️</div><h2>飞机大战</h2><p>火力升级 · 道具 · Boss</p></div>
+    <div class="card" onclick="show('farm')"><div class="icon">🌾</div><h2>良田小院</h2><p>种田经营 · 收获赚钱</p></div>
   </div>
 </section>
 
@@ -122,6 +153,28 @@ footer{text-align:center;opacity:.7;font-size:12px;padding:20px}
   </div>
 </section>
 
+<!-- 良田小院 -->
+<section id="farm" class="view">
+  <div class="bar"><button class="back" onclick="show('home')">‹ 首页</button><h2>🌾 良田小院</h2><span class="score" id="farmScore">🪙 0</span></div>
+  <div class="stage farmStage">
+    <div class="farmTop" id="farmTop"></div>
+    <div class="farmMsg" id="farmMsg">选好种子，点空地种下；成熟了点一下收获</div>
+    <div class="farmGrid" id="farmGrid"></div>
+    <h3 class="farmH">🌱 选种子（点空地种下）</h3>
+    <div class="seedRow" id="farmSeeds"></div>
+    <h3 class="farmH">📦 仓库与订单</h3>
+    <div class="orderBox" id="farmOrder"></div>
+    <div class="farmBtns" style="margin-top:10px">
+      <button class="farmBtn alt" onclick="farmSellAll()">💰 卖掉仓库全部</button>
+      <button class="farmBtn" onclick="farmExpand()">⛏️ 开垦新田</button>
+    </div>
+    <p class="tip" id="farmStock" style="text-align:left"></p>
+    <h3 class="farmH">🏠 建设升级</h3>
+    <div class="buildRow" id="farmBuilds"></div>
+    <p class="tip">进度自动存档，关掉页面作物也会继续长，回来还有离线收益</p>
+  </div>
+</section>
+
 </div>
 <footer>Jason 小游戏 · 免费畅玩</footer>
 
@@ -135,6 +188,7 @@ function show(id){
   if(id==='jump')jumpDraw();
   if(id==='miner')minerDraw();
   if(id==='plane')planeDraw();
+  if(id==='farm')farmDraw();
   window.scrollTo(0,0);
 }
 function swipe(el,cb){
@@ -831,6 +885,183 @@ document.addEventListener('keydown',function(e){
   }
 });
 snakeReset();nStart();brickReset();jumpReset();minerReset();planeReset();
+/* ===== 良田小院（种田经营） ===== */
+var FARM_CROPS=[
+ {id:'wheat',name:'小麦',icon:'🌾',seed:10,grow:20,sell:18,xp:4,lv:1},
+ {id:'corn',name:'玉米',icon:'🌽',seed:25,grow:45,sell:50,xp:8,lv:1},
+ {id:'tomato',name:'番茄',icon:'🍅',seed:55,grow:90,sell:115,xp:15,lv:2},
+ {id:'pumpkin',name:'南瓜',icon:'🎃',seed:110,grow:180,sell:245,xp:28,lv:3},
+ {id:'melon',name:'西瓜',icon:'🍉',seed:220,grow:300,sell:520,xp:50,lv:4},
+ {id:'grape',name:'葡萄',icon:'🍇',seed:450,grow:480,sell:1100,xp:90,lv:5}
+];
+var FARM_BUILDS=[
+ {id:'well',name:'💧 水井',desc:'生长速度 +25%/级',base:150,max:5},
+ {id:'market',name:'🏪 集市',desc:'售价 +15%/级',base:200,max:5},
+ {id:'barn',name:'🏚️ 仓库',desc:'容量 +30/级',base:120,max:5},
+ {id:'worker',name:'🧑‍🌾 雇工',desc:'成熟自动收获',base:600,max:1}
+];
+var F=null,farmSel='wheat',farmMsgText='';
+function farmCrop(id){for(var i=0;i<FARM_CROPS.length;i++)if(FARM_CROPS[i].id===id)return FARM_CROPS[i];return null}
+function farmDefault(){
+  var plots=[];for(var i=0;i<12;i++)plots.push({unlocked:i<6,crop:null,at:0});
+  return {coins:120,level:1,xp:0,plots:plots,stock:{},builds:{well:0,market:0,barn:0,worker:0},order:null,last:Date.now()};
+}
+function farmSave(){
+  if(!F)return;F.last=Date.now();
+  try{localStorage.setItem('jasonFarmV1',JSON.stringify(F))}catch(e){}
+}
+function farmLoad(){
+  try{var s=localStorage.getItem('jasonFarmV1');if(s){var d=JSON.parse(s);if(d&&d.plots&&d.plots.length===12)return d}}catch(e){}
+  return null;
+}
+function farmInit(){
+  F=farmLoad()||farmDefault();
+  if(!F.order)farmNewOrder();
+  var away=Math.floor((Date.now()-(F.last||Date.now()))/1000);
+  if(away>120){
+    var gain=Math.min(500,Math.floor(away/60)*3);
+    if(gain>0){F.coins+=gain;farmMsgText='欢迎回来！离线收益 +'+gain+' 金币 🪙'}
+  }
+  farmSave();
+}
+function farmSpeed(){return 1+0.25*(F.builds.well||0)}
+function farmSellPrice(c){return Math.round(c.sell*(1+0.15*(F.builds.market||0)))}
+function farmCap(){return 30+30*(F.builds.barn||0)}
+function farmStockTotal(){var t=0;for(var k in F.stock)t+=F.stock[k]||0;return t}
+function farmExpandCost(){
+  var n=F.plots.filter(function(p){return p.unlocked}).length;
+  return n>=12?null:100*Math.pow(2,n-6);
+}
+function farmProgress(p){
+  if(!p.crop)return 0;
+  var c=farmCrop(p.crop);
+  return Math.min(1,(Date.now()-p.at)/1000*farmSpeed()/c.grow);
+}
+function farmMsg(t){farmMsgText=t;var el=document.getElementById('farmMsg');if(el)el.textContent=t}
+function farmGainXp(n){
+  F.xp+=n;
+  while(F.xp>=50*F.level){F.xp-=50*F.level;F.level++;farmMsg('🎉 升级到 '+F.level+' 级！新作物解锁看看种子栏');}
+}
+function farmPlant(i){
+  var p=F.plots[i],c=farmCrop(farmSel);
+  if(!p.unlocked){farmMsg('这块地还没开垦，点下面「开垦新田」');return}
+  if(p.crop)return;
+  if(F.level<c.lv){farmMsg(c.name+' 需要 '+c.lv+' 级才能种');return}
+  if(F.coins<c.seed){farmMsg('金币不够买 '+c.name+' 种子，先收获卖钱吧');return}
+  F.coins-=c.seed;p.crop=c.id;p.at=Date.now();
+  farmMsg('种下了 '+c.icon+' '+c.name+'，约 '+Math.round(c.grow/farmSpeed())+' 秒成熟');
+  farmSave();farmDraw();
+}
+function farmHarvest(i,auto){
+  var p=F.plots[i];if(!p.crop||farmProgress(p)<1)return false;
+  var c=farmCrop(p.crop);
+  if(farmStockTotal()>=farmCap()){if(!auto)farmMsg('仓库满了！先卖掉或升级仓库');return false}
+  p.crop=null;p.at=0;
+  F.stock[c.id]=(F.stock[c.id]||0)+1;
+  farmGainXp(c.xp);
+  if(!auto)farmMsg('收获 '+c.icon+' '+c.name+' ×1，进仓库了，记得卖钱');
+  farmSave();return true;
+}
+function farmPlotTap(i){
+  var p=F.plots[i];
+  if(p.crop&&farmProgress(p)>=1){if(farmHarvest(i))farmDraw();else farmDraw();return}
+  if(p.crop){var c=farmCrop(p.crop),left=Math.ceil(c.grow/farmSpeed()-(Date.now()-p.at)/1000*farmSpeed());farmMsg(c.icon+' '+c.name+' 还在长，约剩 '+Math.max(1,left)+' 秒');return}
+  farmPlant(i);
+}
+function farmSellAll(){
+  var total=0,parts=[];
+  FARM_CROPS.forEach(function(c){
+    var n=F.stock[c.id]||0;
+    if(n>0){var v=n*farmSellPrice(c);total+=v;parts.push(c.icon+'×'+n);F.stock[c.id]=0}
+  });
+  if(total<=0){farmMsg('仓库是空的，先种点东西收获吧');return}
+  F.coins+=total;farmMsg('卖出 '+parts.join(' ')+'，到账 '+total+' 金币 🪙');
+  farmSave();farmDraw();
+}
+function farmExpand(){
+  var cost=farmExpandCost();
+  if(cost===null){farmMsg('田地已经全部开垦完了');return}
+  if(F.coins<cost){farmMsg('开垦需要 '+cost+' 金币，还差 '+(cost-F.coins));return}
+  for(var i=0;i<12;i++)if(!F.plots[i].unlocked){F.plots[i].unlocked=true;break}
+  F.coins-=cost;farmMsg('⛏️ 开垦成功！多了一块田');
+  farmSave();farmDraw();
+}
+function farmNewOrder(){
+  var avail=FARM_CROPS.filter(function(c){return F.level>=c.lv});
+  var c=avail[Math.floor(Math.random()*avail.length)];
+  var need=2+Math.floor(Math.random()*4);
+  F.order={crop:c.id,need:need,reward:Math.round(need*farmSellPrice(c)*1.6)};
+}
+function farmDeliver(){
+  var o=F.order;if(!o)return;
+  if((F.stock[o.crop]||0)<o.need){farmMsg('订单还差 '+(o.need-(F.stock[o.crop]||0))+' 个，先去种');return}
+  F.stock[o.crop]-=o.need;F.coins+=o.reward;farmGainXp(10);
+  farmMsg('📦 订单完成！奖励 '+o.reward+' 金币');
+  farmNewOrder();farmSave();farmDraw();
+}
+function farmBuildCost(b){return Math.round(b.base*Math.pow(1.8,F.builds[b.id]||0))}
+function farmBuild(id){
+  var b=null;FARM_BUILDS.forEach(function(x){if(x.id===id)b=x});
+  var lv=F.builds[id]||0;
+  if(lv>=b.max){farmMsg(b.name+' 已经满级了');return}
+  var cost=farmBuildCost(b);
+  if(F.coins<cost){farmMsg(b.name+' 升级需要 '+cost+' 金币，还差 '+(cost-F.coins));return}
+  F.coins-=cost;F.builds[id]=lv+1;
+  farmMsg('🏠 '+b.name+' 升到 '+(lv+1)+' 级！'+b.desc);
+  farmSave();farmDraw();
+}
+function farmDraw(){
+  if(!F)farmInit();
+  document.getElementById('farmScore').textContent='🪙 '+F.coins;
+  document.getElementById('farmTop').innerHTML=
+    '<span>🪙 金币 '+F.coins+'</span><span>⭐ '+F.level+' 级（经验 '+F.xp+'/'+(50*F.level)+'）</span>'+
+    '<span>📦 仓库 '+farmStockTotal()+'/'+farmCap()+'</span>';
+  if(farmMsgText)document.getElementById('farmMsg').textContent=farmMsgText;
+  var g=document.getElementById('farmGrid'),html='';
+  F.plots.forEach(function(p,i){
+    if(!p.unlocked){html+='<div class="plot locked" onclick="farmPlotTap('+i+')"><div class="pe">🌿</div><div class="pl">待开垦</div></div>';return}
+    if(!p.crop){html+='<div class="plot" onclick="farmPlotTap('+i+')"><div class="pe">🟫</div><div class="pl">空地 · 点我种</div></div>';return}
+    var c=farmCrop(p.crop),pr=farmProgress(p),pct=Math.round(pr*100);
+    var stage=pr>=1?c.icon:(pr<0.35?'🌱':(pr<0.75?'🌿':c.icon));
+    var label=pr>=1?c.name+' 成熟啦！点我收':c.name+' '+pct+'%';
+    html+='<div class="plot'+(pr>=1?' mature':'')+'" onclick="farmPlotTap('+i+')"><div class="pe">'+stage+'</div><div class="pl">'+label+'</div><div class="bar2"><i style="width:'+pct+'%"></i></div></div>';
+  });
+  g.innerHTML=html;
+  var sh='';
+  FARM_CROPS.forEach(function(c){
+    var lock=F.level<c.lv;
+    sh+='<button class="seedBtn'+(farmSel===c.id?' sel':'')+(lock?' lock':'')+'" onclick="farmPick(\''+c.id+'\')"><span class="se">'+c.icon+'</span>'+c.name+'<br>'+(lock?c.lv+'级解锁':'种子 '+c.seed+' · 卖 '+farmSellPrice(c)+'<br>'+Math.round(c.grow/farmSpeed())+'秒成熟')+'</button>';
+  });
+  document.getElementById('farmSeeds').innerHTML=sh;
+  var o=F.order,oc=farmCrop(o.crop),have=F.stock[o.crop]||0;
+  document.getElementById('farmOrder').innerHTML='<div class="grow">📋 订单：交 '+oc.icon+' '+oc.name+' ×'+o.need+'（已有 '+have+'）<br>奖励 🪙 '+o.reward+'</div><button class="farmBtn" '+(have>=o.need?'':'disabled')+' onclick="farmDeliver()">交付</button>';
+  var stockParts=FARM_CROPS.filter(function(c){return (F.stock[c.id]||0)>0}).map(function(c){return c.icon+c.name+'×'+F.stock[c.id]});
+  document.getElementById('farmStock').textContent='仓库：'+(stockParts.length?stockParts.join('　'):'空空如也')+'（容量 '+farmStockTotal()+'/'+farmCap()+'）';
+  var bh='';
+  FARM_BUILDS.forEach(function(b){
+    var lv=F.builds[b.id]||0;
+    bh+='<button class="buildBtn" onclick="farmBuild(\''+b.id+'\')"><b>'+b.name+' Lv'+lv+'</b>'+b.desc+'<br>'+(lv>=b.max?'已满级':'升级 🪙 '+farmBuildCost(b))+'</button>';
+  });
+  document.getElementById('farmBuilds').innerHTML=bh;
+}
+function farmPick(id){
+  var c=farmCrop(id);
+  if(F.level<c.lv){farmMsg(c.icon+' '+c.name+' 需要 '+c.lv+' 级，收获涨经验升级吧');return}
+  farmSel=id;farmMsg('选中 '+c.icon+' '+c.name+'，点空地种下');farmDraw();
+}
+setInterval(function(){
+  if(!F)return;
+  var changed=false;
+  if(F.builds.worker>0){
+    F.plots.forEach(function(p,i){if(p.crop&&farmProgress(p)>=1&&farmHarvest(i,true))changed=true});
+    if(changed)farmMsg('🧑‍🌾 雇工帮你收获了成熟作物');
+  }
+  var farmOn=document.getElementById('farm').classList.contains('on');
+  if(farmOn&&(changed||F.plots.some(function(p){return p.crop})))farmDraw();
+  farmSave();
+},1000);
+farmInit();
+
 </script>
 </body>
 </html>
