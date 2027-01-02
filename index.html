@@ -50,6 +50,7 @@ footer{text-align:center;opacity:.7;font-size:12px;padding:20px}
     <div class="card" onclick="show('brick')"><div class="icon">🧱</div><h2>打砖块</h2><p>接住小球，打光砖块</p></div>
     <div class="card" onclick="show('jump')"><div class="icon">🐸</div><h2>跳一跳</h2><p>按住蓄力，松手起跳</p></div>
     <div class="card" onclick="show('miner')"><div class="icon">⛏️</div><h2>黄金矿工</h2><p>放钩抓金，闯关冲分</p></div>
+    <div class="card" onclick="show('plane')"><div class="icon">✈️</div><h2>飞机大战</h2><p>拖动战机，自动开火</p></div>
   </div>
 </section>
 
@@ -109,6 +110,16 @@ footer{text-align:center;opacity:.7;font-size:12px;padding:20px}
   </div>
 </section>
 
+<!-- 飞机大战 -->
+<section id="plane" class="view">
+  <div class="bar"><button class="back" onclick="show('home')">‹ 首页</button><h2>✈️ 飞机大战</h2><span class="score" id="planeScore">得分 0 · 命 3</span></div>
+  <div class="stage">
+    <canvas id="planeCv" width="400" height="480"></canvas>
+    <button class="btn" onclick="planeStart()">开始 / 重开</button>
+    <p class="tip">手指拖动战机躲避敌机，子弹自动发射；打掉敌机得分，漏过或撞上扣命</p>
+  </div>
+</section>
+
 </div>
 <footer>Jason 小游戏 · 免费畅玩</footer>
 
@@ -121,6 +132,7 @@ function show(id){
   if(id==='brick')brickDraw();
   if(id==='jump')jumpDraw();
   if(id==='miner')minerDraw();
+  if(id==='plane')planeDraw();
   window.scrollTo(0,0);
 }
 function swipe(el,cb){
@@ -514,6 +526,88 @@ function minerItem(it,x,y){
 mCv.addEventListener('touchstart',function(e){e.preventDefault();minerHook()},{passive:false});
 mCv.addEventListener('mousedown',function(e){e.preventDefault();minerHook()});
 
+/* ===== 飞机大战 ===== */
+var pCv=document.getElementById('planeCv'),pCtx=pCv.getContext('2d');
+var P={};
+function planeReset(){
+  P={x:200,y:420,score:0,lives:3,over:false,timer:null,bullets:[],enemies:[],stars:[],tick:0,inv:0};
+  for(var i=0;i<50;i++)P.stars.push({x:Math.random()*400,y:Math.random()*480,s:1+Math.random()*2});
+  planeHud();
+}
+function planeHud(){document.getElementById('planeScore').textContent='得分 '+P.score+' · 命 '+P.lives}
+function planeStart(){clearInterval(P.timer);planeReset();planeDraw();P.timer=setInterval(planeStep,16)}
+function planeStep(){
+  P.tick++;
+  P.stars.forEach(function(st){st.y+=st.s+1;if(st.y>480){st.y=0;st.x=Math.random()*400}});
+  if(P.tick%9===0)P.bullets.push({x:P.x,y:P.y-28});
+  var spawn=Math.max(28,62-Math.floor(P.score/200)*4);
+  if(P.tick%spawn===0){
+    var big=P.score>=300&&Math.random()<0.18;
+    P.enemies.push({x:30+Math.random()*340,y:-30,r:big?30:20,hp:big?6:2,
+      vy:(big?1.4:2.1)+Math.random()*1.2+Math.min(1.6,P.score/900),big:big,ph:Math.random()*6});
+  }
+  P.bullets=P.bullets.filter(function(b){b.y-=9;return b.y>-12});
+  var hurt=false;
+  P.enemies=P.enemies.filter(function(en){
+    en.y+=en.vy;en.x+=Math.sin(P.tick/22+en.ph)*0.7;
+    for(var i=P.bullets.length-1;i>=0;i--){
+      var b=P.bullets[i],dx=b.x-en.x,dy=b.y-en.y;
+      if(dx*dx+dy*dy<(en.r+4)*(en.r+4)){
+        P.bullets.splice(i,1);en.hp--;
+        if(en.hp<=0){P.score+=en.big?50:10;planeHud();return false}
+        break;
+      }
+    }
+    var px=P.x-en.x,py=P.y-en.y;
+    if(P.inv<=0&&px*px+py*py<(en.r+20)*(en.r+20)){hurt=true;return false}
+    if(en.y>505){hurt=true;return false}
+    return true;
+  });
+  if(P.inv>0)P.inv--;
+  if(hurt){
+    P.lives--;P.inv=90;planeHud();
+    if(P.lives<=0){clearInterval(P.timer);P.timer=null;P.over=true}
+  }
+  planeDraw();
+}
+function planeDraw(){
+  if(!P.stars)planeReset();
+  pCtx.fillStyle='#0b1026';pCtx.fillRect(0,0,400,480);
+  pCtx.fillStyle='#fff';
+  P.stars.forEach(function(st){pCtx.globalAlpha=.45+st.s*.2;pCtx.fillRect(st.x,st.y,2,2)});
+  pCtx.globalAlpha=1;
+  pCtx.fillStyle='#ffd32a';
+  P.bullets.forEach(function(b){pCtx.fillRect(b.x-2,b.y-7,4,12)});
+  pCtx.textAlign='center';
+  P.enemies.forEach(function(en){
+    pCtx.font=(en.r*1.7)+'px sans-serif';
+    pCtx.fillText(en.big?'🛸':'👾',en.x,en.y+en.r*.6);
+  });
+  if(!(P.inv>0&&Math.floor(P.tick/5)%2===0)){
+    pCtx.font='46px sans-serif';
+    pCtx.fillText('🚀',P.x,P.y+16);
+  }
+  if(P.over){
+    pCtx.fillStyle='rgba(0,0,0,.6)';pCtx.fillRect(0,0,400,480);
+    pCtx.fillStyle='#fff';pCtx.font='bold 34px sans-serif';
+    pCtx.fillText('战机坠毁',200,225);
+    pCtx.font='20px sans-serif';
+    pCtx.fillText('得分 '+P.score+'，点重开再来',200,263);
+  }else if(!P.timer){
+    pCtx.fillStyle='rgba(255,255,255,.9)';pCtx.font='20px sans-serif';
+    pCtx.fillText('点「开始 / 重开」起飞',200,240);
+  }
+}
+function planeMove(clientX,clientY){
+  var rect=pCv.getBoundingClientRect();
+  P.x=Math.max(24,Math.min(376,(clientX-rect.left)*(400/rect.width)));
+  P.y=Math.max(60,Math.min(452,(clientY-rect.top)*(480/rect.height)));
+  if(!P.timer)planeDraw();
+}
+pCv.addEventListener('touchmove',function(e){e.preventDefault();planeMove(e.touches[0].clientX,e.touches[0].clientY)},{passive:false});
+pCv.addEventListener('touchstart',function(e){e.preventDefault();planeMove(e.touches[0].clientX,e.touches[0].clientY)},{passive:false});
+pCv.addEventListener('mousemove',function(e){if(e.buttons)planeMove(e.clientX,e.clientY)});
+
 /* 键盘 */
 document.addEventListener('keydown',function(e){
   var k=e.key;
@@ -527,7 +621,7 @@ document.addEventListener('keydown',function(e){
     if(k==='ArrowLeft')nMove(-1,0);if(k==='ArrowRight')nMove(1,0);
   }
 });
-snakeReset();nStart();brickReset();jumpReset();minerReset();
+snakeReset();nStart();brickReset();jumpReset();minerReset();planeReset();
 </script>
 </body>
 </html>
