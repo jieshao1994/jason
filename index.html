@@ -681,6 +681,67 @@ function planeStep(){
   if(P.tick%30===0)planeHud(); /* 双倍/磁铁到期刷新 HUD */
   planeDraw();
 }
+/* 战斗机俯视图：dir=1 机头朝上（玩家/僚机），dir=-1 机头朝下（敌机） */
+function planeDrawJet(x,y,s,dir,body,wing,accent){
+  var c=pCtx,fl=3+Math.sin(P.tick/2.5+x)*2;
+  c.save();c.translate(x,y);c.scale(s,s*dir);
+  c.lineJoin='round';
+  /* 双发尾喷火焰 */
+  [-5.5,5.5].forEach(function(ex){
+    var g=c.createLinearGradient(0,24,0,36+fl);
+    g.addColorStop(0,'rgba(255,240,180,.95)');g.addColorStop(.45,'rgba(255,150,40,.9)');g.addColorStop(1,'rgba(255,60,0,0)');
+    c.fillStyle=g;c.beginPath();
+    c.moveTo(ex-3,24);c.lineTo(ex+3,24);c.lineTo(ex,36+fl);c.closePath();c.fill();
+  });
+  /* 后掠主翼 */
+  c.fillStyle=wing;c.strokeStyle='rgba(10,16,30,.65)';c.lineWidth=1.4/s;
+  [-1,1].forEach(function(m){
+    c.beginPath();
+    c.moveTo(m*5,-4);c.lineTo(m*27,13);c.lineTo(m*27,19);c.lineTo(m*6,15);c.closePath();
+    c.fill();c.stroke();
+    /* 翼尖点缀 */
+    c.fillStyle=accent;c.beginPath();
+    c.moveTo(m*22.5,9.6);c.lineTo(m*27,13);c.lineTo(m*27,19);c.lineTo(m*22.5,16.2);c.closePath();c.fill();
+    c.fillStyle=wing;
+    /* 水平尾翼 */
+    c.beginPath();
+    c.moveTo(m*4,15);c.lineTo(m*16,25);c.lineTo(m*16,28.5);c.lineTo(m*4,24);c.closePath();
+    c.fill();c.stroke();
+  });
+  /* 机身 */
+  var bg=c.createLinearGradient(-8,0,8,0);
+  bg.addColorStop(0,wing);bg.addColorStop(.5,body);bg.addColorStop(1,wing);
+  c.fillStyle=bg;c.beginPath();
+  c.moveTo(0,-28);
+  c.bezierCurveTo(3.5,-20,6,-12,6.5,-4);
+  c.bezierCurveTo(7,6,8,16,8,25);
+  c.lineTo(3,25);c.lineTo(0,22);c.lineTo(-3,25);c.lineTo(-8,25);
+  c.bezierCurveTo(-8,16,-7,6,-6.5,-4);
+  c.bezierCurveTo(-6,-12,-3.5,-20,0,-28);
+  c.closePath();c.fill();c.stroke();
+  /* 进气道 */
+  c.fillStyle='rgba(18,26,42,.85)';
+  [-1,1].forEach(function(m){c.fillRect(m>0?5.6:-8.6,-1,3,13)});
+  /* 机脊线 */
+  c.strokeStyle='rgba(10,16,30,.35)';c.lineWidth=1/s;
+  c.beginPath();c.moveTo(0,-3);c.lineTo(0,21);c.stroke();
+  /* 座舱 */
+  var cg=c.createLinearGradient(0,-21,0,-4);
+  cg.addColorStop(0,'#9fd8ff');cg.addColorStop(.5,'#1d4e79');cg.addColorStop(1,'#0b2742');
+  c.fillStyle=cg;c.beginPath();c.ellipse(0,-12.5,3.6,8.5,0,0,Math.PI*2);c.fill();
+  c.strokeStyle='rgba(10,16,30,.7)';c.stroke();
+  c.fillStyle='rgba(255,255,255,.75)';
+  c.beginPath();c.ellipse(-1.2,-16,1.1,3.4,-.25,0,Math.PI*2);c.fill();
+  /* 机头点缀 */
+  c.fillStyle=accent;c.beginPath();
+  c.moveTo(0,-28);c.lineTo(2.2,-22.5);c.lineTo(-2.2,-22.5);c.closePath();c.fill();
+  /* 双发喷口 */
+  [-5.5,5.5].forEach(function(ex){
+    c.fillStyle='#232a36';c.beginPath();c.ellipse(ex,25,2.8,2.2,0,0,Math.PI*2);c.fill();
+    c.fillStyle='#ffb84d';c.beginPath();c.ellipse(ex,25,1.4,1.1,0,0,Math.PI*2);c.fill();
+  });
+  c.restore();
+}
 function planeDraw(){
   if(!P.stars)planeReset();
   pCtx.fillStyle='#0b1026';pCtx.fillRect(0,0,400,480);
@@ -693,8 +754,8 @@ function planeDraw(){
   P.ebullets.forEach(function(b){pCtx.beginPath();pCtx.arc(b.x,b.y,5,0,Math.PI*2);pCtx.fill()});
   pCtx.textAlign='center';
   P.enemies.forEach(function(en){
-    pCtx.font=(en.r*1.7)+'px sans-serif';
-    pCtx.fillText(en.big?'🛸':'👾',en.x,en.y+en.r*.6);
+    if(en.big)planeDrawJet(en.x,en.y,1.25,-1,'#8e2f35','#5d1f26','#ff4757');
+    else planeDrawJet(en.x,en.y,.85,-1,'#c0392b','#7e241b','#ffd32a');
   });
   if(P.boss){
     var bo=P.boss;
@@ -724,9 +785,11 @@ function planeDraw(){
     pCtx.fillText('⭐ 无敌 ⭐',P.x,P.y-44);
   }
   if(planeGod||!(P.inv>0&&Math.floor(P.tick/5)%2===0)){
-    if(P.power>=4){pCtx.font='26px sans-serif';pCtx.fillText('🚀',P.x-40,P.y+18);pCtx.fillText('🚀',P.x+40,P.y+18)}
-    pCtx.font='46px sans-serif';
-    pCtx.fillText('🚀',P.x,P.y+16);
+    if(P.power>=4){
+      planeDrawJet(P.x-40,P.y+9,.55,1,'#d7dee8','#7f8ea3','#00c2ff');
+      planeDrawJet(P.x+40,P.y+9,.55,1,'#d7dee8','#7f8ea3','#00c2ff');
+    }
+    planeDrawJet(P.x,P.y,1,1,'#eef3f9','#93a5bb','#00c2ff');
   }
   if(P.bombFlash>0){pCtx.fillStyle='rgba(255,220,120,'+(P.bombFlash/22)+')';pCtx.fillRect(0,0,400,480)}
   if(P.flash&&P.tick<P.flashUntil){
